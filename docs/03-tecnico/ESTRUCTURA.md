@@ -10,7 +10,7 @@ FoodMatch/
 │   ├── Package.swift
 │   ├── Sources/
 │   │   ├── FoodMatchDomain/
-│   │   │   ├── Entities/           # Ingredient, Recipe, PantryState, UserFilters…
+│   │   │   ├── Entities/           # Ingredient, Recipe, PantryItem, PantryState, UserFilters…
 │   │   │   ├── Repositories/       # Protocolos, uno por agregado
 │   │   │   └── UseCases/           # RankRecipes, RecordMealSelection
 │   │   │       └── Scoring/        # Una estrategia por fichero + provider

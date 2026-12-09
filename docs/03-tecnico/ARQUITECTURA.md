@@ -17,19 +17,20 @@ Las dependencias solo apuntan hacia dentro: la app conoce Data y Domain, Data co
 `RankRecipesUseCase.execute(filters:)` hace, en orden:
 
 1. Carga en paralelo (`async let`) recetas, ingredientes, despensa e historial de los últimos 30 días.
-2. Calcula el conjunto de ingredientes disponibles según `NOW` o `TOMORROW`.
+2. Calcula el conjunto de ingredientes disponibles según `NOW` o `TOMORROW`, sin unidades caducadas, y la caducidad más cercana de cada ingrediente de nevera.
 3. Aplica los filtros duros: esfuerzo, recetas sin ingredientes y coincidencia mínima.
 4. Construye un `RecipeScoringContext` por receta (se calcula una vez y lo comparten todas las estrategias).
 5. Suma `peso × score` de cada estrategia activa, normaliza por el peso total y ordena. Los empates se resuelven por coincidencia con la despensa, después por nombre y por último por id ([ADR 0007](../04-decisiones/0007-desempate-del-ranking.md)).
 
-Las estrategias implementan `RecipeScoringStrategy` y las elige un `RecipeScoringStrategyProvider` según el modo ([ADR 0003](../04-decisiones/0003-ranking-con-strategy.md)). El tiempo se inyecta ([ADR 0004](../04-decisiones/0004-reloj-inyectado.md)).
+Las estrategias implementan `RecipeScoringStrategy` y las elige un `RecipeScoringStrategyProvider` según el modo ([ADR 0003](../04-decisiones/0003-ranking-con-strategy.md)). El tiempo y el calendario se inyectan ([ADR 0004](../04-decisiones/0004-reloj-inyectado.md)): los días hasta la caducidad se cuentan como días de calendario en la zona horaria del usuario ([ADR 0006](../04-decisiones/0006-caducidad-por-item.md)).
 
 ## 3. Persistencia
 
 - SwiftData con un modelo `@Model` por agregado y sufijo `Entity` ([ADR 0002](../04-decisiones/0002-swiftdata.md)).
 - La conversión entre modelo y entidad de dominio se hace con `toDomain()` / `fromDomain()`; el dominio nunca ve un `@Model`.
 - Cada repositorio es un `@ModelActor`, con su propio `ModelContext` fuera del hilo principal.
-- La despensa es una única fila (`PantryStateEntity`) que se crea vacía en el primer acceso.
+- La despensa es una fila por unidad (`PantryItemEntity`), sin `.unique` y con valores por defecto, compatible con CloudKit.
+- El esquema está versionado: `FoodMatchSchemaV1` y `FoodMatchMigrationPlan` (todavía sin etapas). Cada cambio en un `@Model` añade una versión y una etapa.
 
 ## 4. Concurrencia
 
@@ -39,6 +40,5 @@ Swift 6 en modo estricto. Todas las entidades y protocolos de dominio son `Senda
 
 | Tema | Impacto | Cuándo abordarlo |
 | --- | --- | --- |
-| La despensa no guarda fechas de caducidad, solo perecedero / duradero | La urgencia no distingue un yogur que caduca mañana de uno que caduca en dos semanas | Antes de la Fase 2: cambia el esquema de SwiftData |
 | Borrar un ingrediente no limpia la despensa ni las recetas | Quedan ids huérfanos | Con la pantalla de catálogo (Fase 2) |
-| Esquema de SwiftData sin versionar | Migraciones difíciles tras publicar | Antes de la primera versión en TestFlight |
+| `IngredientEntity`, `RecipeEntity` y `MealHistoryEntryEntity` usan `@Attribute(.unique)` | No es compatible con CloudKit | Antes de la Fase 5, con una versión nueva del esquema |

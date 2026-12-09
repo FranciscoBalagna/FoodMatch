@@ -12,6 +12,8 @@ public struct RankRecipesUseCase: Sendable {
     private let historyLookbackDays: Double
     /// Reloj inyectable: el dominio nunca lee `Date.now` directamente, así los tests son deterministas.
     private let now: @Sendable () -> Date
+    /// Calendario con el que se cuentan los días hasta la caducidad (zona horaria del usuario).
+    private let calendar: Calendar
 
     public init(
         recipeRepository: any RecipeRepository,
@@ -21,7 +23,8 @@ public struct RankRecipesUseCase: Sendable {
         strategyProvider: any RecipeScoringStrategyProvider = DefaultRecipeScoringStrategyProvider(),
         minimumMatchPercentageWhenNotCraving: Double = 0.75,
         historyLookbackDays: Double = 30,
-        now: @escaping @Sendable () -> Date = { .now }
+        now: @escaping @Sendable () -> Date = { .now },
+        calendar: Calendar = .current
     ) {
         self.recipeRepository = recipeRepository
         self.ingredientRepository = ingredientRepository
@@ -31,6 +34,7 @@ public struct RankRecipesUseCase: Sendable {
         self.minimumMatchPercentageWhenNotCraving = minimumMatchPercentageWhenNotCraving
         self.historyLookbackDays = historyLookbackDays
         self.now = now
+        self.calendar = calendar
     }
 
     public func execute(filters: UserFilters) async throws -> [RecipeRankingResult] {
@@ -45,11 +49,15 @@ public struct RankRecipesUseCase: Sendable {
 
         // Un id repetido en el catálogo no debe tumbar la app: nos quedamos con el primero.
         let ingredientsById = Dictionary(allIngredients.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let activeSet = Set(pantry.activeIngredientIds)
-        let frozenSet = Set(pantry.frozenIngredientIds)
+
+        // Lo caducado no cuenta como disponible: no se recomienda cocinar con ello.
+        let activeSet = pantry.usableIngredientIds(in: [.fridge], asOf: now, calendar: calendar)
+        let fridgeExpirations = pantry.earliestFridgeExpirationByIngredientId(asOf: now, calendar: calendar)
 
         // NOW: solo lo que ya está en la nevera. TOMORROW: también lo congelado (da tiempo a descongelar).
-        let availableSet: Set<String> = filters.timingPreference == .now ? activeSet : activeSet.union(frozenSet)
+        let availableSet: Set<String> = filters.timingPreference == .now
+            ? activeSet
+            : pantry.usableIngredientIds(in: [.fridge, .freezer], asOf: now, calendar: calendar)
 
         // Última vez que se cocinó cada receta, para el VarietyScorer.
         let lastSelectionByRecipe: [String: Date] = history.reduce(into: [:]) { partial, entry in
@@ -78,9 +86,11 @@ public struct RankRecipesUseCase: Sendable {
                 recipe: recipe,
                 ingredientsById: ingredientsById,
                 activeIds: activeSet,
+                fridgeExpirationByIngredientId: fridgeExpirations,
                 matchPercentage: matchPercentage,
                 lastSelectedAt: lastSelectionByRecipe[recipe.id],
-                now: now
+                now: now,
+                calendar: calendar
             )
 
             let weightedScore = activeStrategies.reduce(0.0) { $0 + $1.weight * $1.score(for: context) }

@@ -9,13 +9,16 @@ final class IngredientEntity {
     var category: String
     var expirationType: ExpirationType // Codable → SwiftData lo persiste de forma nativa
     var isFreezerFriendly: Bool
+    var defaultShelfLifeDays: Int?
 
-    init(id: String, name: String, category: String, expirationType: ExpirationType, isFreezerFriendly: Bool) {
+    init(id: String, name: String, category: String, expirationType: ExpirationType, isFreezerFriendly: Bool,
+         defaultShelfLifeDays: Int?) {
         self.id = id
         self.name = name
         self.category = category
         self.expirationType = expirationType
         self.isFreezerFriendly = isFreezerFriendly
+        self.defaultShelfLifeDays = defaultShelfLifeDays
     }
 
     func update(from ingredient: Ingredient) {
@@ -23,16 +26,19 @@ final class IngredientEntity {
         category = ingredient.category
         expirationType = ingredient.expirationType
         isFreezerFriendly = ingredient.isFreezerFriendly
+        defaultShelfLifeDays = ingredient.defaultShelfLifeDays
     }
 }
 
 extension IngredientEntity {
     func toDomain() -> Ingredient {
-        Ingredient(id: id, name: name, category: category, expirationType: expirationType, isFreezerFriendly: isFreezerFriendly)
+        Ingredient(id: id, name: name, category: category, expirationType: expirationType,
+                   isFreezerFriendly: isFreezerFriendly, defaultShelfLifeDays: defaultShelfLifeDays)
     }
 
     static func fromDomain(_ ingredient: Ingredient) -> IngredientEntity {
         IngredientEntity(id: ingredient.id, name: ingredient.name, category: ingredient.category,
-                          expirationType: ingredient.expirationType, isFreezerFriendly: ingredient.isFreezerFriendly)
+                          expirationType: ingredient.expirationType, isFreezerFriendly: ingredient.isFreezerFriendly,
+                          defaultShelfLifeDays: ingredient.defaultShelfLifeDays)
     }
 }

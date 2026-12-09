@@ -5,18 +5,29 @@ import Foundation
 public struct RecipeScoringContext: Sendable {
     public let recipe: Recipe
     public let ingredientsById: [String: Ingredient]
-    public let activeIds: Set<String>      // SIEMPRE solo nevera — es la base de la urgencia
+    public let activeIds: Set<String>      // SIEMPRE solo nevera y sin caducados — es la base de la urgencia
+    /// Caducidad más cercana de cada ingrediente activo que tiene fecha.
+    public let fridgeExpirationByIngredientId: [String: Date]
     public let matchPercentage: Double     // 0...1, ya resuelto según timingPreference
     public let lastSelectedAt: Date?
     public let now: Date
+    public let calendar: Calendar
 
     public init(recipe: Recipe, ingredientsById: [String: Ingredient], activeIds: Set<String>,
-                matchPercentage: Double, lastSelectedAt: Date?, now: Date) {
+                fridgeExpirationByIngredientId: [String: Date] = [:],
+                matchPercentage: Double, lastSelectedAt: Date?, now: Date, calendar: Calendar) {
         self.recipe = recipe
         self.ingredientsById = ingredientsById
         self.activeIds = activeIds
+        self.fridgeExpirationByIngredientId = fridgeExpirationByIngredientId
         self.matchPercentage = matchPercentage
         self.lastSelectedAt = lastSelectedAt
         self.now = now
+        self.calendar = calendar
+    }
+
+    /// Días de calendario desde hoy hasta `date` (0 = hoy).
+    public func daysUntil(_ date: Date) -> Int {
+        calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
     }
 }

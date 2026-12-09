@@ -16,13 +16,45 @@ struct InMemoryIngredientRepository: IngredientRepository {
     func delete(id: String) async throws {}
 }
 
-struct InMemoryPantryRepository: PantryRepository {
-    var state: PantryState
+actor InMemoryPantryRepository: PantryRepository {
+    private(set) var state: PantryState
+
+    init(state: PantryState = .empty) {
+        self.state = state
+    }
+
     func current() async throws -> PantryState { state }
-    func update(_ state: PantryState) async throws {}
-    func moveToFreezer(ingredientId: String) async throws {}
-    func moveToActive(ingredientId: String) async throws {}
-    func remove(ingredientId: String) async throws {}
+
+    func add(_ item: PantryItem) async throws {
+        state.items.append(item)
+    }
+
+    func update(_ item: PantryItem) async throws {
+        let index = try index(of: item.id)
+        state.items[index] = item
+    }
+
+    func moveToFreezer(itemId: String) async throws {
+        let index = try index(of: itemId)
+        state.items[index].location = .freezer
+    }
+
+    func moveToFridge(itemId: String, expiresAt: Date?) async throws {
+        let index = try index(of: itemId)
+        state.items[index].location = .fridge
+        state.items[index].expiresAt = expiresAt
+    }
+
+    func remove(itemId: String) async throws {
+        state.items.removeAll { $0.id == itemId }
+    }
+
+    private func index(of itemId: String) throws -> Int {
+        guard let index = state.items.firstIndex(where: { $0.id == itemId }) else {
+            throw PantryError.itemNotFound(id: itemId)
+        }
+        return index
+    }
 }
 
 actor InMemoryMealHistoryRepository: MealHistoryRepository {

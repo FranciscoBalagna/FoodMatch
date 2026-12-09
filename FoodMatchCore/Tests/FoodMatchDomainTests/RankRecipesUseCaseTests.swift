@@ -149,3 +149,41 @@ struct RankRecipesUseCaseTests {
         }
     }
 }
+
+// MARK: - Expiration dates
+
+extension RankRecipesUseCaseTests {
+    @Test("An ingredient expiring tomorrow ranks its recipe above one expiring in six days")
+    func closerExpirationRanksHigher() async throws {
+        let sut = Fixtures.useCase(
+            recipes: [Fixtures.recipe("rice-dish", ["rice"]), Fixtures.recipe("pasta-dish", ["pasta"])],
+            pantry: PantryState(items: [Fixtures.item("rice", expiresIn: 6), Fixtures.item("pasta", expiresIn: 1)])
+        )
+
+        let results = try await sut.execute(filters: Fixtures.filters())
+
+        #expect(results.map(\.recipe.id) == ["pasta-dish", "rice-dish"])
+    }
+
+    @Test("Expired fridge units do not count as available")
+    func expiredUnitsAreNotAvailable() async throws {
+        let sut = Fixtures.useCase(
+            recipes: [Fixtures.recipe("omelette", ["eggs"])],
+            pantry: PantryState(items: [Fixtures.item("eggs", expiresIn: -1)])
+        )
+
+        #expect(try await sut.execute(filters: Fixtures.filters()).isEmpty)
+    }
+
+    @Test("A non-expired unit keeps the ingredient available even if another unit expired")
+    func oneGoodUnitIsEnough() async throws {
+        let sut = Fixtures.useCase(
+            recipes: [Fixtures.recipe("omelette", ["eggs"])],
+            pantry: PantryState(items: [Fixtures.item("eggs", expiresIn: -1), Fixtures.item("eggs", expiresIn: 4)])
+        )
+
+        let results = try await sut.execute(filters: Fixtures.filters())
+
+        #expect(results.first?.isFullyAvailable == true)
+    }
+}

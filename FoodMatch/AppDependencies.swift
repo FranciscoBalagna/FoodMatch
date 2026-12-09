@@ -15,6 +15,11 @@ enum AppDependencies {
         )
     }
 
+    static func makeAddPantryItemUseCase(modelContainer: ModelContainer) -> AddPantryItemUseCase {
+        let repositories = SwiftDataRepositories(modelContainer: modelContainer)
+        return AddPantryItemUseCase(pantryRepository: repositories.pantry, ingredientRepository: repositories.ingredients)
+    }
+
     static func makeRecordMealSelectionUseCase(modelContainer: ModelContainer) -> RecordMealSelectionUseCase {
         RecordMealSelectionUseCase(mealHistoryRepository: SwiftDataRepositories(modelContainer: modelContainer).mealHistory)
     }

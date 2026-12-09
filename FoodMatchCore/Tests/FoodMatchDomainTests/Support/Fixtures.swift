@@ -4,8 +4,19 @@ import Foundation
 /// Fecha fija para que ningún test dependa del reloj real.
 let referenceDate = Date(timeIntervalSince1970: 1_765_000_000)
 
+/// Calendario fijo (gregoriano, UTC) para que contar días no dependa de la zona horaria de la máquina.
+let testCalendar: Calendar = {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+    return calendar
+}()
+
 func daysAgo(_ days: Double) -> Date {
     referenceDate.addingTimeInterval(-days * 86_400)
+}
+
+func inDays(_ days: Int) -> Date {
+    testCalendar.date(byAdding: .day, value: days, to: referenceDate)!
 }
 
 enum Fixtures {
@@ -22,8 +33,16 @@ enum Fixtures {
         Recipe(id: id, name: id, ingredientIds: ingredientIds, category: "main", lazinessLevel: laziness, isFreezerFriendly: freezer)
     }
 
+    static func item(_ ingredientId: String, _ location: StorageLocation = .fridge, expiresIn days: Int? = nil,
+                     id: String? = nil) -> PantryItem {
+        PantryItem(id: id ?? "\(ingredientId)-\(location.rawValue)-\(days.map(String.init) ?? "none")",
+                   ingredientId: ingredientId, location: location, addedAt: daysAgo(1),
+                   expiresAt: days.map(inDays))
+    }
+
+    /// Despensa sin fechas: el ranking usa la volatilidad de cada ingrediente.
     static func pantry(active: [String] = [], frozen: [String] = []) -> PantryState {
-        PantryState(activeIngredientIds: active, frozenIngredientIds: frozen, lastUpdated: referenceDate)
+        PantryState(items: active.map { item($0, .fridge) } + frozen.map { item($0, .freezer) })
     }
 
     static func useCase(
@@ -37,7 +56,8 @@ enum Fixtures {
             ingredientRepository: InMemoryIngredientRepository(ingredients: ingredients),
             pantryRepository: InMemoryPantryRepository(state: pantry),
             mealHistoryRepository: InMemoryMealHistoryRepository(entries: history),
-            now: { referenceDate }
+            now: { referenceDate },
+            calendar: testCalendar
         )
     }
 

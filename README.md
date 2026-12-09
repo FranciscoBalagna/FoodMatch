@@ -132,7 +132,7 @@ El detalle de cada carpeta está en [docs/03-tecnico/ESTRUCTURA.md](docs/03-tecn
 - [x] **Fase 1.5 · Base del proyecto**
   Paquete Swift con Domain y Data como módulos separados, tests del motor de ranking con repositorios en memoria y reloj inyectado, CI y documentación.
 - [ ] **Fase 2 · Capa de presentación**
-  ViewModels + vistas SwiftUI. Interacción tipo swipe sobre `RecipeRankingResult` y pantalla de gestión de despensa (mover ingredientes entre nevera y congelador).
+  ViewModels + vistas SwiftUI. Interacción tipo swipe sobre `RecipeRankingResult` y pantalla de gestión de despensa (añadir con caducidad estimada, corregir la fecha y mover entre nevera y congelador).
 - [ ] **Fase 3 · Enriquecimiento de recetas**
   Parsing del campo `url` (Reels de Instagram, TikTok) para autocompletar `ingredientIds` al guardar una receta nueva.
 - [ ] **Fase 4 · Notificaciones y alertas**
@@ -146,9 +146,10 @@ El detalle de cada carpeta está en [docs/03-tecnico/ESTRUCTURA.md](docs/03-tecn
 
 | Modelo | Responsabilidad |
 |---|---|
-| `Ingredient` | Un ingrediente del catálogo: categoría, si es perecedero (`ExpirationType`) y si admite congelarse |
+| `Ingredient` | Un ingrediente del catálogo: categoría, si es perecedero (`ExpirationType`), si admite congelarse y su vida típica en nevera (`defaultShelfLifeDays`) |
 | `Recipe` | Una receta: ingredientes requeridos, nivel de esfuerzo (`lazinessLevel` de 1 a 5) y si el plato final se puede congelar |
-| `PantryState` | Estado actual de la despensa: qué hay activo en la nevera frente a en el congelador |
+| `PantryItem` | Una unidad de un ingrediente en casa: dónde está (`StorageLocation`: nevera o congelador), cuándo se añadió y, opcionalmente, cuándo caduca |
+| `PantryState` | Estado actual de la despensa: la lista de `PantryItem` |
 | `UserFilters` | Preferencias de la sesión: esfuerzo máximo, `timingPreference` (NOW/TOMORROW) y `cravingMode` |
 | `MealHistoryEntry` | Registro de cuándo se cocinó cada receta, usado para el cálculo de variedad |
 
@@ -159,7 +160,7 @@ Cuatro estrategias (Strategy Pattern), cada una devuelve un valor entre 0 y 1, c
 | Estrategia | Peso | Qué mide |
 |---|---|---|
 | `AvailabilityScorer` | 40% | Porcentaje de ingredientes de la receta ya disponibles |
-| `UrgencyScorer` | 30% | Cuántos ingredientes perecederos (`HIGH`) de la nevera rescata la receta |
+| `UrgencyScorer` | 30% | Cuánto rescata la receta ingredientes de la nevera a punto de caducar |
 | `VarietyScorer` | 20% | Cuánto hace que no se cocina esa receta (cooldown de 10 días) |
 | `FreezerFlexibilityScorer` | 10% | Si el plato final se puede congelar, para flexibilidad de meal-prep |
 
@@ -167,10 +168,13 @@ Cuatro estrategias (Strategy Pattern), cada una devuelve un valor entre 0 y 1, c
 
 - Con `timingPreference = NOW`, solo cuenta lo que ya está en la nevera. Con `TOMORROW`, también lo congelado, porque hay tiempo de descongelar.
 - La urgencia solo se calcula sobre ingredientes de nevera: uno ya congelado está a salvo.
+- Con fecha de caducidad, la urgencia es máxima si caduca hoy o mañana y baja de forma lineal hasta cero a los 7 días. Sin fecha, se estima por el tipo de ingrediente (perecedero o duradero).
+- Lo caducado no cuenta como disponible. Lo que caduca hoy, sí.
+- Introducir la fecha no es obligatorio: al añadir algo a la nevera sin fecha, se estima con la vida típica del ingrediente y se puede corregir después.
 - Con `cravingMode = true` se apagan Disponibilidad y Urgencia, por ser señales de despensa, y el ranking se apoya en variedad y flexibilidad de congelación. El filtro de `lazinessLevel` sigue aplicando siempre: el antojo no cambia la energía disponible ese día.
 - Sin `cravingMode`, se exige un mínimo de 75% de coincidencia con la despensa (configurable) para no mostrar recetas inviables.
 
-Todas estas reglas están cubiertas por tests en [`RankRecipesUseCaseTests`](FoodMatchCore/Tests/FoodMatchDomainTests/RankRecipesUseCaseTests.swift).
+Todas estas reglas están cubiertas por tests en [`RankRecipesUseCaseTests`](FoodMatchCore/Tests/FoodMatchDomainTests/RankRecipesUseCaseTests.swift) y [`PantryTests`](FoodMatchCore/Tests/FoodMatchDomainTests/PantryTests.swift).
 
 ## Cómo ejecutar el proyecto
 

@@ -7,6 +7,7 @@ struct ScoringStrategyTests {
     private func context(
         recipe: Recipe = Fixtures.recipe("r", ["spinach", "chicken", "pasta"]),
         activeIds: Set<String> = [],
+        expirations: [String: Date] = [:],
         matchPercentage: Double = 0,
         lastSelectedAt: Date? = nil
     ) -> RecipeScoringContext {
@@ -14,9 +15,11 @@ struct ScoringStrategyTests {
             recipe: recipe,
             ingredientsById: Dictionary(uniqueKeysWithValues: Fixtures.allIngredients.map { ($0.id, $0) }),
             activeIds: activeIds,
+            fridgeExpirationByIngredientId: expirations,
             matchPercentage: matchPercentage,
             lastSelectedAt: lastSelectedAt,
-            now: referenceDate
+            now: referenceDate,
+            calendar: testCalendar
         )
     }
 
@@ -30,6 +33,25 @@ struct ScoringStrategyTests {
         // spinach (HIGH, no congelable) = 1.0 · chicken (HIGH, congelable) = 0.6 · pasta (DURABLE) = 0 → 1.6 / 3
         let score = UrgencyScorer(weight: 1).score(for: context(activeIds: ["spinach", "chicken", "pasta"]))
         #expect(abs(score - 1.6 / 3) < 1e-9)
+    }
+
+    @Test("Urgency by days left is linear between 1 day (max) and 7 days (none)", arguments: [
+        (-1, 1.0), (0, 1.0), (1, 1.0), (4, 0.5), (6, 1.0 / 6), (7, 0.0), (30, 0.0)
+    ])
+    func urgencyByDaysLeft(daysLeft: Int, expected: Double) {
+        #expect(abs(UrgencyScorer(weight: 1).urgency(daysLeft: daysLeft) - expected) < 1e-9)
+    }
+
+    @Test("A known expiration date overrides the perishable/durable estimate")
+    func urgencyUsesExpirationDate() {
+        let recipe = Fixtures.recipe("r", ["spinach", "pasta"])
+        // spinach (HIGH) caduca en 10 días → 0 · pasta (DURABLE) caduca mañana → 1 → 1 / 2
+        let score = UrgencyScorer(weight: 1).score(for: context(
+            recipe: recipe,
+            activeIds: ["spinach", "pasta"],
+            expirations: ["spinach": inDays(10), "pasta": inDays(1)]
+        ))
+        #expect(abs(score - 0.5) < 1e-9)
     }
 
     @Test("Frozen ingredients generate no urgency")

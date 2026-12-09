@@ -15,14 +15,15 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 
 | Suite | Qué protege |
 | --- | --- |
-| `RankRecipesUseCaseTests` | Filtro de esfuerzo (también en modo antojo), recetas corruptas, coincidencia mínima del 75 %, `NOW` frente a `TOMORROW`, urgencia, variedad, ventana de historial y normalización del score |
+| `RankRecipesUseCaseTests` | Filtro de esfuerzo (también en modo antojo), recetas corruptas, coincidencia mínima del 75 %, `NOW` frente a `TOMORROW`, urgencia, variedad, ventana de historial, normalización del score, caducidad cercana frente a lejana y unidades caducadas |
 | `RankingEdgeCaseTests` | Ids repetidos en el catálogo (sin crash, gana el primero), ids huérfanos, ingredientes repetidos dentro de una receta, despensa y catálogo vacíos, historial con fecha futura, entrada más reciente del historial y desempates deterministas |
 | `ScoringStrategyTests` | Cada estrategia por separado, pesos que suman 1 y modo antojo sin señales de despensa |
 | `EntityTests` | Límites del nivel de esfuerzo y registro del historial |
+| `PantryTests` | Días hasta la caducidad, caducado frente a caduca hoy, cambio de día, congelados sin fecha, varias unidades del mismo ingrediente, congelar y descongelar, y `AddPantryItemUseCase` (estimación por vida típica, fecha del envase, ingrediente desconocido) |
 
 ## Garantías
 
-- **Deterministas:** el caso de uso recibe el reloj por parámetro y los tests usan una fecha fija.
+- **Deterministas:** los casos de uso reciben el reloj y el calendario por parámetro, y los tests usan una fecha fija y un calendario en UTC.
 - **Frontera del dominio:** el CI ejecuta los tests también en Linux, donde SwiftData no existe. Si el dominio llegara a importarlo, ese job falla.
 - **CI en cada PR:** GitHub Actions compila Domain y Data en macOS, ejecuta los tests en macOS y Linux y compila la app iOS con `xcodebuild`.
 
