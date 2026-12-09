@@ -17,7 +17,9 @@ public struct Recipe: Identifiable, Codable, Equatable, Sendable {
         self.name = name
         self.photoUri = photoUri
         self.url = url
-        self.ingredientIds = ingredientIds
+        // Dedup defensivo (conserva el orden): un ingrediente repetido no debe contar dos veces en la coincidencia.
+        var seen = Set<String>()
+        self.ingredientIds = ingredientIds.filter { seen.insert($0).inserted }
         self.category = category
         self.lazinessLevel = min(max(lazinessLevel, 1), 5) // clamp defensivo: el rango de negocio es 1...5
         self.isFreezerFriendly = isFreezerFriendly

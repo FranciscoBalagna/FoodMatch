@@ -43,7 +43,8 @@ public struct RankRecipesUseCase: Sendable {
         )
         let (allRecipes, allIngredients, pantry, history) = try await (recipesTask, ingredientsTask, pantryTask, historyTask)
 
-        let ingredientsById = Dictionary(uniqueKeysWithValues: allIngredients.map { ($0.id, $0) })
+        // Un id repetido en el catálogo no debe tumbar la app: nos quedamos con el primero.
+        let ingredientsById = Dictionary(allIngredients.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let activeSet = Set(pantry.activeIngredientIds)
         let frozenSet = Set(pantry.frozenIngredientIds)
 
