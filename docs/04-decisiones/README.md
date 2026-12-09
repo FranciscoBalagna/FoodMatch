@@ -1,0 +1,31 @@
+# Registro de decisiones (ADR)
+
+Cada decisión importante se documenta en un fichero corto con **contexto**, **decisión**, **alternativas** y **consecuencias**. Las decisiones no se reescriben: si cambian, se añade un ADR nuevo que sustituye al anterior.
+
+| # | Decisión | Área | Estado |
+| --- | --- | --- | --- |
+| [0001](0001-clean-architecture-con-modulos.md) | Clean Architecture con Domain y Data como módulos de un paquete Swift local | Arquitectura | Aceptada |
+| [0002](0002-swiftdata.md) | SwiftData como persistencia local | Datos | Aceptada |
+| [0003](0003-ranking-con-strategy.md) | Motor de ranking con Strategy y pesos normalizados | Dominio | Aceptada |
+| [0004](0004-reloj-inyectado.md) | El dominio recibe el reloj por parámetro | Dominio | Aceptada |
+| [0005](0005-swift-testing-y-ci.md) | Swift Testing y CI en macOS y Linux | Proceso | Aceptada |
+
+## Plantilla
+
+```markdown
+# ADR 00XX · Título en una línea
+
+**Estado:** propuesta | aceptada | sustituida por 00YY
+
+## Contexto
+Qué problema hay y qué restricciones importan.
+
+## Decisión
+Qué se hace.
+
+## Alternativas
+Qué se descartó y por qué.
+
+## Consecuencias
+Qué se gana, qué se paga y qué habrá que vigilar.
+```

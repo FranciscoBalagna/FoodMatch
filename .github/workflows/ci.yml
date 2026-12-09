@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-macos:
+    name: Core (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Build Domain + Data
+        run: swift build --package-path FoodMatchCore
+      - name: Test Domain
+        run: swift test --package-path FoodMatchCore
+
+  domain-linux:
+    # Sin SwiftData disponible: si el dominio llegara a depender de él, este job falla.
+    name: Domain (Linux, sin SwiftData)
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Domain
+        run: swift test --package-path FoodMatchCore
+
+  app-ios:
+    name: App (iOS build)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app
+        run: xcodebuild -project FoodMatch.xcodeproj -scheme FoodMatch -destination 'generic/platform=iOS Simulator' build
