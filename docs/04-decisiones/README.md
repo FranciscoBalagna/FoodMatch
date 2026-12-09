@@ -9,6 +9,7 @@ Cada decisión importante se documenta en un fichero corto con **contexto**, **d
 | [0003](0003-ranking-con-strategy.md) | Motor de ranking con Strategy y pesos normalizados | Dominio | Aceptada |
 | [0004](0004-reloj-inyectado.md) | El dominio recibe el reloj por parámetro | Dominio | Aceptada |
 | [0005](0005-swift-testing-y-ci.md) | Swift Testing y CI en macOS y Linux | Proceso | Aceptada |
+| [0007](0007-desempate-del-ranking.md) | Desempate del ranking por coincidencia y nombre | Dominio | Aceptada |
 
 ## Plantilla
 

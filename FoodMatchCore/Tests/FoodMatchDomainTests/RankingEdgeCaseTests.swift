@@ -134,3 +134,58 @@ struct RankingEdgeCaseTests {
         #expect(results.map(\.recipe.id) == ["other", "repeat"])
     }
 }
+
+@Suite("Ranking tie-breaks")
+struct RankingTieBreakTests {
+    private func result(_ name: String, id: String? = nil, score: Double, match: Double) -> RecipeRankingResult {
+        RecipeRankingResult(
+            recipe: Recipe(id: id ?? name, name: name, ingredientIds: ["pasta"], category: "main", lazinessLevel: 1, isFreezerFriendly: false),
+            score: score,
+            matchPercentage: match,
+            missingIngredientIds: [],
+            isFullyAvailable: match == 1
+        )
+    }
+
+    @Test("Equal scores: the recipe with more ingredients at home goes first")
+    func higherMatchWinsTie() {
+        let lower = result("A", score: 0.5, match: 0.75)
+        let higher = result("Z", score: 0.5, match: 1)
+
+        #expect([lower, higher].sorted(by: RankRecipesUseCase.rankingOrder).map(\.recipe.name) == ["Z", "A"])
+    }
+
+    @Test("Equal score and match: alphabetical by name, ignoring case and accents")
+    func nameBreaksRemainingTie() {
+        let items = [result("tortilla", score: 0.5, match: 1), result("Ensalada", score: 0.5, match: 1), result("Ñoquis", score: 0.5, match: 1), result("arroz", score: 0.5, match: 1)]
+
+        #expect(items.sorted(by: RankRecipesUseCase.rankingOrder).map(\.recipe.name) == ["arroz", "Ensalada", "Ñoquis", "tortilla"])
+    }
+
+    @Test("Same name: the id makes the order total")
+    func idIsLastResort() {
+        let items = [result("Pasta", id: "b", score: 0.5, match: 1), result("Pasta", id: "a", score: 0.5, match: 1)]
+
+        #expect(items.sorted(by: RankRecipesUseCase.rankingOrder).map(\.recipe.id) == ["a", "b"])
+    }
+
+    @Test("Score still dominates every tie-break")
+    func scoreDominates() {
+        let items = [result("A", score: 0.4, match: 1), result("Z", score: 0.6, match: 0.75)]
+
+        #expect(items.sorted(by: RankRecipesUseCase.rankingOrder).map(\.recipe.name) == ["Z", "A"])
+    }
+
+    @Test("Tied recipes come out in the same order whatever the catalog order", arguments: [false, true])
+    func useCaseOrderIsDeterministic(reversed: Bool) async throws {
+        let recipes = [Fixtures.recipe("pasta-bowl", ["pasta"]), Fixtures.recipe("rice-bowl", ["rice"]), Fixtures.recipe("bean-bowl", ["tomato-sauce"])]
+        let sut = Fixtures.useCase(
+            recipes: reversed ? recipes.reversed() : recipes,
+            pantry: Fixtures.pantry(active: ["pasta", "rice", "tomato-sauce"])
+        )
+
+        let results = try await sut.execute(filters: Fixtures.filters())
+
+        #expect(results.map(\.recipe.id) == ["bean-bowl", "pasta-bowl", "rice-bowl"])
+    }
+}

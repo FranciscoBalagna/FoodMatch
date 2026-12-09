@@ -95,6 +95,16 @@ public struct RankRecipesUseCase: Sendable {
             )
         }
 
-        return results.sorted { $0.score > $1.score }
+        return results.sorted(by: Self.rankingOrder)
+    }
+
+    /// Orden total y determinista (ADR 0007):
+    /// score, después más ingredientes en casa, después nombre y, como último recurso, id.
+    static func rankingOrder(_ lhs: RecipeRankingResult, _ rhs: RecipeRankingResult) -> Bool {
+        if lhs.score != rhs.score { return lhs.score > rhs.score }
+        if lhs.matchPercentage != rhs.matchPercentage { return lhs.matchPercentage > rhs.matchPercentage }
+        let byName = lhs.recipe.name.compare(rhs.recipe.name, options: [.caseInsensitive, .diacriticInsensitive])
+        if byName != .orderedSame { return byName == .orderedAscending }
+        return lhs.recipe.id < rhs.recipe.id
     }
 }

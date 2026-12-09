@@ -19,6 +19,7 @@
 3. **Coincidencia mínima:** fuera del modo antojo, se ocultan las recetas con menos del 75 % de ingredientes disponibles.
 4. **Puntuación:** disponibilidad 40 %, urgencia 30 %, variedad 20 % y flexibilidad de congelación 10 %.
 5. **Modo antojo:** ignora la despensa y puntúa solo por variedad (70 %) y congelación (30 %).
+6. **Empates:** con la misma puntuación sale antes la receta con más ingredientes en casa; si siguen empatadas, por orden alfabético.
 
 ## Próximas fases
 

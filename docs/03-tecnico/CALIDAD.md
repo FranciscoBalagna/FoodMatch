@@ -16,7 +16,7 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 | Suite | Qué protege |
 | --- | --- |
 | `RankRecipesUseCaseTests` | Filtro de esfuerzo (también en modo antojo), recetas corruptas, coincidencia mínima del 75 %, `NOW` frente a `TOMORROW`, urgencia, variedad, ventana de historial y normalización del score |
-| `RankingEdgeCaseTests` | Ids repetidos en el catálogo (sin crash, gana el primero), ids huérfanos, ingredientes repetidos dentro de una receta, despensa y catálogo vacíos, historial con fecha futura y entrada más reciente del historial |
+| `RankingEdgeCaseTests` | Ids repetidos en el catálogo (sin crash, gana el primero), ids huérfanos, ingredientes repetidos dentro de una receta, despensa y catálogo vacíos, historial con fecha futura, entrada más reciente del historial y desempates deterministas |
 | `ScoringStrategyTests` | Cada estrategia por separado, pesos que suman 1 y modo antojo sin señales de despensa |
 | `EntityTests` | Límites del nivel de esfuerzo y registro del historial |
 
