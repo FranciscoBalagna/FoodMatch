@@ -38,6 +38,11 @@ public final class TodayViewModel {
         (state.value ?? []).filter { !discardedIds.contains($0.id) }
     }
 
+    /// Up to three reasons to show on the recipe card (ADR 0009).
+    public func badges(for result: RecipeRankingResult) -> [ReasonBadge] {
+        ReasonBadge.badges(for: result)
+    }
+
     public func load() async {
         loadGeneration += 1
         let generation = loadGeneration

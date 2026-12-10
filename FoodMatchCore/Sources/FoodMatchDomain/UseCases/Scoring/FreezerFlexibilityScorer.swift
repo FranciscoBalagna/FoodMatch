@@ -11,4 +11,8 @@ public struct FreezerFlexibilityScorer: RecipeScoringStrategy {
     public func score(for context: RecipeScoringContext) -> Double {
         context.recipe.isFreezerFriendly ? 1.0 : 0.4
     }
+
+    public func reasons(for context: RecipeScoringContext) -> [RankingReason] {
+        context.recipe.isFreezerFriendly ? [.freezerFriendlyDish] : []
+    }
 }

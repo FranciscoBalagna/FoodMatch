@@ -28,6 +28,7 @@
 4. **Puntuación:** disponibilidad 40 %, urgencia 30 %, variedad 20 % y flexibilidad de congelación 10 %. La urgencia usa la fecha de caducidad más cercana de cada ingrediente de nevera: máxima si caduca hoy o mañana y nula a partir de 7 días. Sin fecha, se estima por perecedero o duradero.
 5. **Modo antojo:** ignora la despensa y puntúa solo por variedad (70 %) y congelación (30 %).
 6. **Empates:** con la misma puntuación sale antes la receta con más ingredientes en casa; si siguen empatadas, por orden alfabético.
+7. **Motivos:** cada receta explica por qué sale en su posición (caduca pronto, lo tienes todo, hay que descongelar, hace tiempo que no la haces…), ordenados por lo que más aportó al score (ADR 0009).
 
 ## Próximas fases
 

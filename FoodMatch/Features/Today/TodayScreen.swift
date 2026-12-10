@@ -36,7 +36,14 @@ struct TodayScreen: View {
                 )
             } else {
                 List(viewModel.visibleRecipes) { result in
-                    Text(result.recipe.name)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(result.recipe.name)
+                            .font(.headline)
+                        ForEach(viewModel.badges(for: result)) { badge in
+                            ReasonBadgeView(badge: badge)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }

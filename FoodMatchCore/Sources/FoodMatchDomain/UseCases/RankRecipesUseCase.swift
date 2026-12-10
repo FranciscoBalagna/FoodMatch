@@ -86,6 +86,7 @@ public struct RankRecipesUseCase: Sendable {
                 recipe: recipe,
                 ingredientsById: ingredientsById,
                 activeIds: activeSet,
+                availableIds: availableSet,
                 fridgeExpirationByIngredientId: fridgeExpirations,
                 matchPercentage: matchPercentage,
                 lastSelectedAt: lastSelectionByRecipe[recipe.id],
@@ -93,7 +94,8 @@ public struct RankRecipesUseCase: Sendable {
                 calendar: calendar
             )
 
-            let weightedScore = activeStrategies.reduce(0.0) { $0 + $1.weight * $1.score(for: context) }
+            let contributions = activeStrategies.map { (strategy: $0, value: $0.weight * $0.score(for: context)) }
+            let weightedScore = contributions.reduce(0.0) { $0 + $1.value }
             let normalizedScore = totalWeight > 0 ? weightedScore / totalWeight : 0
 
             return RecipeRankingResult(
@@ -101,11 +103,23 @@ public struct RankRecipesUseCase: Sendable {
                 score: normalizedScore,
                 matchPercentage: matchPercentage,
                 missingIngredientIds: missingIds,
-                isFullyAvailable: missingIds.isEmpty
+                isFullyAvailable: missingIds.isEmpty,
+                reasons: Self.reasons(from: contributions, context: context)
             )
         }
 
         return results.sorted(by: Self.rankingOrder)
+    }
+
+    /// Reasons of every strategy, from the one that added most to the score to the one that added least.
+    /// Ties keep the provider's order, so the result is deterministic (ADR 0009).
+    static func reasons(
+        from contributions: [(strategy: any RecipeScoringStrategy, value: Double)],
+        context: RecipeScoringContext
+    ) -> [RankingReason] {
+        contributions.enumerated()
+            .sorted { $0.element.value != $1.element.value ? $0.element.value > $1.element.value : $0.offset < $1.offset }
+            .flatMap { $0.element.strategy.reasons(for: context) }
     }
 
     /// Orden total y determinista (ADR 0007):

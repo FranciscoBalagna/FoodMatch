@@ -26,6 +26,8 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 | `PantryFormatterTests` | Etiquetas relativas de caducidad («Caducó ayer», «Caduca hoy», «En 3 días», «15 dic»), congelados, frase para VoiceOver y confirmación de añadido |
 | `PantryViewModelTests` | Despensa vacía, secciones por urgencia sin secciones vacías, etiquetas accesibles, solo se congela lo congelable, aviso de todo caducado, quitar, congelar, descongelar con fecha propuesta, corregir la fecha sin cerrar el detalle, errores y rango de fechas |
 | `AddPantryItemViewModelTests` | Catálogo agrupado y búsqueda sin tildes, añadir en un toque con fecha estimada y confirmación, los congelados al congelador, formulario completo (fecha, sin fecha, congelador), lo no congelable va a la nevera y crear un ingrediente desde la búsqueda |
+| `RankingReasonTests` | Motivos de cada estrategia (caducidad dentro de la ventana y la más cercana primero, perecederos sin fecha, qué falta y qué descongelar, variedad por días de calendario, plato congelable), orden por aportación y modo antojo sin motivos de despensa |
+| `ReasonBadgeTests` | Texto, icono y tono de cada motivo, lista de ingredientes a descongelar y máximo de tres insignias sin repetir |
 | `TodayViewModelTests` | Carga del ranking, despensa vacía sin error, descartar una receta hasta que cambian los filtros, elegir una receta (registra el historial con el reloj inyectado y navega al detalle) y error de carga |
 
 ## Garantías
