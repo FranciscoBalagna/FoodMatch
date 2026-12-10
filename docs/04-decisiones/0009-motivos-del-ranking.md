@@ -16,10 +16,10 @@ Restricciones:
 
 ### Dominio
 - Nuevo `enum RankingReason: Equatable, Sendable` con motivos estructurados, sin texto:
-  - `expiresSoon(ingredientId:daysLeft:)`: un ingrediente de la nevera caduca en los próximos días.
-  - `usesPerishable(ingredientId:)`: un ingrediente perecedero sin fecha conocida.
+  - `expiresSoon(_ ingredient: ReasonIngredient, daysLeft:)`: un ingrediente de la nevera caduca en los próximos días.
+  - `usesPerishable(_ ingredient: ReasonIngredient)`: un ingrediente perecedero sin fecha conocida.
   - `allIngredientsAvailable` / `missingIngredients(count:)`.
-  - `needsThawing(ingredientIds:)`: en modo `TOMORROW`, la receta usa algo del congelador.
+  - `needsThawing([ReasonIngredient])`: en modo `TOMORROW`, la receta usa algo del congelador.
   - `notCookedRecently(daysAgo:)` (`nil` si nunca se ha cocinado) / `cookedRecently(daysAgo:)`.
   - `freezerFriendlyDish`: el plato se puede congelar.
 - `RecipeScoringStrategy` gana `func reasons(for context: RecipeScoringContext) -> [RankingReason]`, con una implementación por defecto que devuelve `[]`. Cada estrategia explica **su** señal (`UrgencyScorer`, caducidad; `VarietyScorer`, historial…). El cálculo del score no cambia.
