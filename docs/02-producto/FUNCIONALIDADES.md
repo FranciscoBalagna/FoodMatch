@@ -6,7 +6,7 @@
 
 | Funcionalidad | Dónde | Notas |
 | --- | --- | --- |
-| Catálogo de ingredientes (alta, edición, borrado) | `IngredientRepository` | Cada ingrediente indica si es perecedero y si se puede congelar |
+| Catálogo de ingredientes (alta, edición, borrado) | `IngredientRepository` | Cada ingrediente indica si es perecedero y si se puede congelar. Al borrarlo se quita de la despensa; si alguna receta lo usa, se archiva en vez de borrarse ([ADR 0010](../04-decisiones/0010-archivar-ingredientes-en-uso.md)) |
 | Catálogo de recetas | `RecipeRepository` | Ingredientes, nivel de esfuerzo de 1 a 5, si el plato se puede congelar y enlace opcional |
 | Despensa: nevera y congelador | `UseCases/Pantry/` | Varias unidades por ingrediente, cada una con fecha de caducidad opcional (se estima si no se introduce y se puede corregir). Listado por ubicación con estado de caducidad (caducado, úsalo ya, esta semana, más adelante, sin fecha), quitar, corregir la fecha, congelar y descongelar con fecha nueva |
 | Ranking de recetas | `RankRecipesUseCase` | Ver reglas abajo |

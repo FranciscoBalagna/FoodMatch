@@ -117,7 +117,8 @@ public final class AddPantryItemViewModel {
     public func load() async {
         if catalogue.value == nil { catalogue = .loading }
         do {
-            catalogue = .loaded(try await listIngredients.fetchAll())
+            // Archived ingredients only live on in recipes: they are not offered again (ADR 0010).
+            catalogue = .loaded(try await listIngredients.fetchAll().filter { !$0.isArchived })
         } catch {
             catalogue = .failed(message: "No se ha podido cargar el catálogo.")
         }

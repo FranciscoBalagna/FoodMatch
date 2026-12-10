@@ -42,5 +42,4 @@ Swift 6 en modo estricto. Todas las entidades y protocolos de dominio son `Senda
 
 | Tema | Impacto | Cuándo abordarlo |
 | --- | --- | --- |
-| Borrar un ingrediente no limpia la despensa ni las recetas | Quedan ids huérfanos (la despensa los oculta) | Con la pantalla de catálogo (Fase 2) |
 | «Congelado hace n días» se calcula con `addedAt` | Si algo se añade a la nevera y se congela después, el texto cuenta desde que se añadió | Si en pruebas confunde: guardar la fecha de congelación (cambia el esquema, nivel 3) |

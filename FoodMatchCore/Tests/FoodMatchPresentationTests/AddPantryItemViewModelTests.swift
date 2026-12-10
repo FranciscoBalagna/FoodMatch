@@ -29,6 +29,16 @@ struct AddPantryItemViewModelTests {
         return (viewModel, pantry, ingredients)
     }
 
+    @Test("Archived ingredients are not offered")
+    func hidesArchived() async throws {
+        let (viewModel, _, ingredients) = makeViewModel()
+        try await ingredients.upsert(lemon.withArchived(true))
+
+        await viewModel.load()
+
+        #expect(viewModel.groups.flatMap { $0.ingredients.map(\.id) }.sorted() == ["chicken", "yogurt"])
+    }
+
     @Test("Catalogue is grouped by category and filtered ignoring case and accents")
     func groupsAndSearch() async {
         let (viewModel, _, _) = makeViewModel()

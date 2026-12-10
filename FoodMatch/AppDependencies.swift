@@ -113,6 +113,10 @@ final class AppDependencies {
         CreateIngredientUseCase(ingredientRepository: ingredients)
     }
 
+    func makeDeleteIngredientUseCase() -> DeleteIngredientUseCase {
+        DeleteIngredientUseCase(ingredientRepository: ingredients, recipeRepository: recipes, pantryRepository: pantry)
+    }
+
     // MARK: - ViewModels
 
     func makeTodayViewModel() -> TodayViewModel {

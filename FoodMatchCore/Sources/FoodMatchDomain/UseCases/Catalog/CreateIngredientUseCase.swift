@@ -2,6 +2,7 @@ import Foundation
 
 public enum IngredientError: Error, Equatable, Sendable {
     case emptyName
+    case notFound(id: String)
 }
 
 /// Crea un ingrediente que no estaba en el catálogo, p. ej. desde la búsqueda al añadir a la despensa.
@@ -18,7 +19,7 @@ public struct CreateIngredientUseCase: Sendable {
     }
 
     /// Si ya existe un ingrediente con el mismo nombre (sin distinguir mayúsculas ni tildes), devuelve ese
-    /// en lugar de crear un duplicado. Los ingredientes duraderos no guardan vida típica: no caducan pronto.
+    /// en lugar de crear un duplicado (y lo desarchiva si estaba archivado). Los ingredientes duraderos no guardan vida típica: no caducan pronto.
     @discardableResult
     public func execute(
         name: String,
@@ -34,7 +35,11 @@ public struct CreateIngredientUseCase: Sendable {
         if let match = existing.first(where: {
             $0.name.compare(trimmedName, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
         }) {
-            return match
+            // Recreating an archived ingredient brings it back instead of making a duplicate (ADR 0010).
+            guard match.isArchived else { return match }
+            let restored = match.withArchived(false)
+            try await ingredientRepository.upsert(restored)
+            return restored
         }
 
         let ingredient = Ingredient(

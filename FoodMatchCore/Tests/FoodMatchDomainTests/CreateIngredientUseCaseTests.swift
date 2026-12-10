@@ -47,3 +47,21 @@ struct CreateIngredientUseCaseTests {
         }
     }
 }
+
+@Suite("CreateIngredientUseCase with archived ingredients")
+struct CreateArchivedIngredientTests {
+    @Test("Creating an archived ingredient's name restores it instead of duplicating it")
+    func restoresArchived() async throws {
+        let archived = Ingredient(id: "cream", name: "Nata", category: "Lácteos", expirationType: .high,
+                                  isFreezerFriendly: false, defaultShelfLifeDays: 5, isArchived: true)
+        let repository = InMemoryIngredientRepository(ingredients: [archived])
+        let sut = CreateIngredientUseCase(ingredientRepository: repository, makeId: { "new" })
+
+        let ingredient = try await sut.execute(name: "nata", category: "Lácteos", expirationType: .high,
+                                               isFreezerFriendly: false, defaultShelfLifeDays: 5)
+
+        #expect(ingredient.id == "cream")
+        #expect(!ingredient.isArchived)
+        #expect(try await repository.fetchAll() == [archived.withArchived(false)])
+    }
+}
