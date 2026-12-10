@@ -11,6 +11,7 @@ Cada decisión importante se documenta en un fichero corto con **contexto**, **d
 | [0005](0005-swift-testing-y-ci.md) | Swift Testing y CI en macOS y Linux | Proceso | Aceptada |
 | [0006](0006-caducidad-por-item.md) | Caducidad por unidad de despensa (`PantryItem`) y esquema versionado | Dominio y datos | Aceptada |
 | [0007](0007-desempate-del-ranking.md) | Desempate del ranking por coincidencia y nombre | Dominio | Aceptada |
+| [0008](0008-capa-de-presentacion.md) | Capa de presentación: ViewModels en un módulo propio, inyección desde el composition root y navegación por pestañas | Presentación | Aceptada |
 
 ## Plantilla
 

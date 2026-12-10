@@ -1,0 +1,44 @@
+import SwiftUI
+import FoodMatchDomain
+import FoodMatchPresentation
+
+/// Placeholder for the "Today" tab: a plain list of the ranking until the swipe deck exists.
+struct TodayScreen: View {
+    @Bindable var viewModel: TodayViewModel
+
+    var body: some View {
+        NavigationStack(path: $viewModel.path) {
+            content
+                .navigationTitle("Hoy")
+                .navigationDestination(for: TodayRoute.self) { route in
+                    switch route {
+                    case let .recipeDetail(recipeId):
+                        Text(recipeId) // Recipe detail comes in a later step.
+                    }
+                }
+        }
+        .task { await viewModel.load() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch viewModel.state {
+        case .idle, .loading:
+            ProgressView()
+        case let .failed(message):
+            ContentUnavailableView("Algo ha fallado", systemImage: "exclamationmark.triangle", description: Text(message))
+        case .loaded:
+            if viewModel.visibleRecipes.isEmpty {
+                ContentUnavailableView(
+                    "Nada que proponer",
+                    systemImage: "fork.knife",
+                    description: Text("Añade lo que tienes en la nevera para ver recetas.")
+                )
+            } else {
+                List(viewModel.visibleRecipes) { result in
+                    Text(result.recipe.name)
+                }
+            }
+        }
+    }
+}

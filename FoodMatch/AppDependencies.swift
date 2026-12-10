@@ -1,43 +1,110 @@
+import Foundation
+import SwiftUI
 import SwiftData
 import FoodMatchDomain
 import FoodMatchData
+import FoodMatchPresentation
 
-/// Composition root: el único sitio donde se conectan las implementaciones concretas con los casos de uso.
+/// Composition root (ADR 0008): created once at launch. It is the only place that wires concrete
+/// repositories, the clock and the calendar into use cases and ViewModels.
 @MainActor
-enum AppDependencies {
-    static func makeRankRecipesUseCase(modelContainer: ModelContainer) -> RankRecipesUseCase {
+final class AppDependencies {
+    private let ingredients: any IngredientRepository
+    private let recipes: any RecipeRepository
+    private let pantry: any PantryRepository
+    private let mealHistory: any MealHistoryRepository
+    private let now: @Sendable () -> Date
+    private let calendar: Calendar
+
+    init(
+        ingredients: any IngredientRepository,
+        recipes: any RecipeRepository,
+        pantry: any PantryRepository,
+        mealHistory: any MealHistoryRepository,
+        now: @escaping @Sendable () -> Date,
+        calendar: Calendar
+    ) {
+        self.ingredients = ingredients
+        self.recipes = recipes
+        self.pantry = pantry
+        self.mealHistory = mealHistory
+        self.now = now
+        self.calendar = calendar
+    }
+
+    /// Production wiring: one set of SwiftData repositories for the whole app, the real clock
+    /// and a calendar that follows the user's time zone changes.
+    convenience init(modelContainer: ModelContainer) {
         let repositories = SwiftDataRepositories(modelContainer: modelContainer)
-        return RankRecipesUseCase(
-            recipeRepository: repositories.recipes,
-            ingredientRepository: repositories.ingredients,
-            pantryRepository: repositories.pantry,
-            mealHistoryRepository: repositories.mealHistory
+        self.init(
+            ingredients: repositories.ingredients,
+            recipes: repositories.recipes,
+            pantry: repositories.pantry,
+            mealHistory: repositories.mealHistory,
+            now: { .now },
+            calendar: .autoupdatingCurrent
         )
     }
 
-    static func makeAddPantryItemUseCase(modelContainer: ModelContainer) -> AddPantryItemUseCase {
-        let repositories = SwiftDataRepositories(modelContainer: modelContainer)
-        return AddPantryItemUseCase(pantryRepository: repositories.pantry, ingredientRepository: repositories.ingredients)
+    /// For SwiftUI previews: an empty in-memory store, never the real one.
+    static func preview() -> AppDependencies {
+        do {
+            return AppDependencies(modelContainer: try FoodMatchPersistence.makeContainer(inMemory: true))
+        } catch {
+            fatalError("Could not create the preview ModelContainer: \(error)")
+        }
     }
 
-    static func makeListPantryItemsUseCase(modelContainer: ModelContainer) -> ListPantryItemsUseCase {
-        let repositories = SwiftDataRepositories(modelContainer: modelContainer)
-        return ListPantryItemsUseCase(pantryRepository: repositories.pantry, ingredientRepository: repositories.ingredients)
+    // MARK: - Use cases
+
+    func makeRankRecipesUseCase() -> RankRecipesUseCase {
+        RankRecipesUseCase(
+            recipeRepository: recipes,
+            ingredientRepository: ingredients,
+            pantryRepository: pantry,
+            mealHistoryRepository: mealHistory,
+            now: now,
+            calendar: calendar
+        )
     }
 
-    static func makeRemovePantryItemUseCase(modelContainer: ModelContainer) -> RemovePantryItemUseCase {
-        RemovePantryItemUseCase(pantryRepository: SwiftDataRepositories(modelContainer: modelContainer).pantry)
+    func makeRecordMealSelectionUseCase() -> RecordMealSelectionUseCase {
+        RecordMealSelectionUseCase(mealHistoryRepository: mealHistory)
     }
 
-    static func makeUpdatePantryItemExpirationUseCase(modelContainer: ModelContainer) -> UpdatePantryItemExpirationUseCase {
-        UpdatePantryItemExpirationUseCase(pantryRepository: SwiftDataRepositories(modelContainer: modelContainer).pantry)
+    func makeAddPantryItemUseCase() -> AddPantryItemUseCase {
+        AddPantryItemUseCase(pantryRepository: pantry, ingredientRepository: ingredients, now: now, calendar: calendar)
     }
 
-    static func makeMovePantryItemUseCase(modelContainer: ModelContainer) -> MovePantryItemUseCase {
-        MovePantryItemUseCase(pantryRepository: SwiftDataRepositories(modelContainer: modelContainer).pantry)
+    func makeListPantryItemsUseCase() -> ListPantryItemsUseCase {
+        ListPantryItemsUseCase(pantryRepository: pantry, ingredientRepository: ingredients, now: now, calendar: calendar)
     }
 
-    static func makeRecordMealSelectionUseCase(modelContainer: ModelContainer) -> RecordMealSelectionUseCase {
-        RecordMealSelectionUseCase(mealHistoryRepository: SwiftDataRepositories(modelContainer: modelContainer).mealHistory)
+    func makeRemovePantryItemUseCase() -> RemovePantryItemUseCase {
+        RemovePantryItemUseCase(pantryRepository: pantry)
     }
+
+    func makeUpdatePantryItemExpirationUseCase() -> UpdatePantryItemExpirationUseCase {
+        UpdatePantryItemExpirationUseCase(pantryRepository: pantry)
+    }
+
+    func makeMovePantryItemUseCase() -> MovePantryItemUseCase {
+        MovePantryItemUseCase(pantryRepository: pantry)
+    }
+
+    // MARK: - ViewModels
+
+    func makeTodayViewModel() -> TodayViewModel {
+        TodayViewModel(
+            rankRecipes: makeRankRecipesUseCase(),
+            recordMealSelection: makeRecordMealSelectionUseCase(),
+            now: now
+        )
+    }
+}
+
+extension EnvironmentValues {
+    /// Lets deeper screens (sheets, detail views) build their own ViewModels.
+    /// `nil` only if a view is used outside `RootView` without injecting it.
+    @Entry var dependencies: AppDependencies? = nil
 }

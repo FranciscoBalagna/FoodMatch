@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import FoodMatchDomain
+import FoodMatchTestSupport
 
 @Suite("Domain entities")
 struct EntityTests {

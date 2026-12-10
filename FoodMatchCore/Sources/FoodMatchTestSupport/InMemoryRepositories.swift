@@ -1,0 +1,90 @@
+import Foundation
+import FoodMatchDomain
+
+// Shared by the test targets of every module: in-memory repositories with no persistence.
+
+public struct InMemoryRecipeRepository: RecipeRepository {
+    public var recipes: [Recipe]
+
+    public init(recipes: [Recipe]) {
+        self.recipes = recipes
+    }
+
+    public func fetchAll() async throws -> [Recipe] { recipes }
+    public func fetch(id: String) async throws -> Recipe? { recipes.first { $0.id == id } }
+    public func upsert(_ recipe: Recipe) async throws {}
+}
+
+public struct InMemoryIngredientRepository: IngredientRepository {
+    public var ingredients: [Ingredient]
+
+    public init(ingredients: [Ingredient]) {
+        self.ingredients = ingredients
+    }
+
+    public func fetchAll() async throws -> [Ingredient] { ingredients }
+    public func fetch(byIds ids: [String]) async throws -> [Ingredient] { ingredients.filter { ids.contains($0.id) } }
+    public func upsert(_ ingredient: Ingredient) async throws {}
+    public func delete(id: String) async throws {}
+}
+
+public actor InMemoryPantryRepository: PantryRepository {
+    public private(set) var state: PantryState
+
+    public init(state: PantryState = .empty) {
+        self.state = state
+    }
+
+    public func current() async throws -> PantryState { state }
+
+    public func add(_ item: PantryItem) async throws {
+        state.items.append(item)
+    }
+
+    public func update(_ item: PantryItem) async throws {
+        let index = try index(of: item.id)
+        state.items[index] = item
+    }
+
+    public func moveToFreezer(itemId: String) async throws {
+        let index = try index(of: itemId)
+        state.items[index].location = .freezer
+    }
+
+    public func moveToFridge(itemId: String, expiresAt: Date?) async throws {
+        let index = try index(of: itemId)
+        state.items[index].location = .fridge
+        state.items[index].expiresAt = expiresAt
+    }
+
+    public func remove(itemId: String) async throws {
+        state.items.removeAll { $0.id == itemId }
+    }
+
+    private func index(of itemId: String) throws -> Int {
+        guard let index = state.items.firstIndex(where: { $0.id == itemId }) else {
+            throw PantryError.itemNotFound(id: itemId)
+        }
+        return index
+    }
+}
+
+public actor InMemoryMealHistoryRepository: MealHistoryRepository {
+    public private(set) var entries: [MealHistoryEntry]
+
+    public init(entries: [MealHistoryEntry] = []) {
+        self.entries = entries
+    }
+
+    public func record(recipeId: String, at date: Date) async throws {
+        entries.append(MealHistoryEntry(id: UUID().uuidString, recipeId: recipeId, selectedAt: date))
+    }
+
+    public func lastSelection(forRecipeId recipeId: String) async throws -> Date? {
+        entries.filter { $0.recipeId == recipeId }.map(\.selectedAt).max()
+    }
+
+    public func entries(since date: Date) async throws -> [MealHistoryEntry] {
+        entries.filter { $0.selectedAt >= date }
+    }
+}

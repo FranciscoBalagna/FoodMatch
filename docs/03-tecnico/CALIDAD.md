@@ -4,12 +4,12 @@
 
 ```bash
 swift build --package-path FoodMatchCore   # Domain + Data (en macOS)
-swift test  --package-path FoodMatchCore   # tests del dominio, sin simulador
+swift test  --package-path FoodMatchCore   # tests del dominio y de los ViewModels, sin simulador
 xcodebuild -project FoodMatch.xcodeproj -scheme FoodMatch \
   -destination 'generic/platform=iOS Simulator' build   # la app
 ```
 
-Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#expect`) y repositorios en memoria.
+Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#expect`) y los repositorios en memoria de `FoodMatchTestSupport`.
 
 ## Qué está cubierto
 
@@ -21,14 +21,15 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 | `EntityTests` | Límites del nivel de esfuerzo y registro del historial |
 | `PantryTests` | Días hasta la caducidad, caducado frente a caduca hoy, cambio de día, congelados sin fecha, varias unidades del mismo ingrediente, congelar y descongelar, y `AddPantryItemUseCase` (estimación por vida típica, fecha del envase, ingrediente desconocido) |
 | `PantryUseCaseTests` | Estado de caducidad por días y umbrales iguales a los de la urgencia, orden de la nevera (caducado y más cercano primero, sin fecha al final) y del congelador (lo último añadido primero), unidades huérfanas ocultas, quitar, corregir o borrar la fecha, y congelar y descongelar |
+| `TodayViewModelTests` | Carga del ranking, despensa vacía sin error, descartar una receta hasta que cambian los filtros, elegir una receta (registra el historial con el reloj inyectado y navega al detalle) y error de carga |
 
 ## Garantías
 
 - **Deterministas:** los casos de uso reciben el reloj y el calendario por parámetro, y los tests usan una fecha fija y un calendario en UTC.
-- **Frontera del dominio:** el CI ejecuta los tests también en Linux, donde SwiftData no existe. Si el dominio llegara a importarlo, ese job falla.
+- **Fronteras del dominio y de la presentación:** el CI ejecuta los tests también en Linux, donde SwiftData no existe. Si el dominio o los ViewModels llegaran a importarlo, ese job falla.
 - **CI en cada PR:** GitHub Actions compila Domain y Data en macOS, ejecuta los tests en macOS y Linux y compila la app iOS con `xcodebuild`.
 
 ## Qué falta
 
 - Tests de integración de los repositorios SwiftData con un `ModelContainer` en memoria (necesitan macOS).
-- Tests de la capa de presentación cuando exista (Fase 2).
+- Tests de los ViewModels de la despensa (Fase 2).

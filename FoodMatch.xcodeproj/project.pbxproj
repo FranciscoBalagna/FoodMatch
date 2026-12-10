@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A10000000000000000000011 /* FoodMatchDomain in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000021 /* FoodMatchDomain */; };
 		A10000000000000000000012 /* FoodMatchData in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000022 /* FoodMatchData */; };
+		A10000000000000000000013 /* FoodMatchPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000024 /* FoodMatchPresentation */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +31,7 @@
 			files = (
 				A10000000000000000000011 /* FoodMatchDomain in Frameworks */,
 				A10000000000000000000012 /* FoodMatchData in Frameworks */,
+				A10000000000000000000013 /* FoodMatchPresentation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -82,6 +84,7 @@
 			packageProductDependencies = (
 				A10000000000000000000021 /* FoodMatchDomain */,
 				A10000000000000000000022 /* FoodMatchData */,
+				A10000000000000000000024 /* FoodMatchPresentation */,
 			);
 			productName = FoodMatch;
 			productReference = A10000000000000000000031 /* FoodMatch.app */;
@@ -295,6 +298,10 @@
 		A10000000000000000000022 /* FoodMatchData */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FoodMatchData;
+		};
+		A10000000000000000000024 /* FoodMatchPresentation */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FoodMatchPresentation;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -2,15 +2,16 @@
 
 ## 1. Visión general
 
-FoodMatch sigue **Clean Architecture** con tres piezas:
+FoodMatch sigue **Clean Architecture** con cuatro piezas:
 
 | Pieza | Tipo | Depende de | Contiene |
 | --- | --- | --- | --- |
 | `FoodMatchDomain` | Módulo del paquete `FoodMatchCore` | `Foundation` | Entidades, protocolos de repositorio, casos de uso, estrategias de scoring |
 | `FoodMatchData` | Módulo del paquete `FoodMatchCore` | `FoodMatchDomain`, `SwiftData` | Modelos `@Model`, repositorios `@ModelActor`, creación del `ModelContainer` |
-| App `FoodMatch` | Target de Xcode | Ambos módulos, `SwiftUI` | Composition root y, desde la Fase 2, la presentación |
+| `FoodMatchPresentation` | Módulo del paquete `FoodMatchCore` | `FoodMatchDomain`, `Observation` | ViewModels `@Observable @MainActor`, estados de carga y rutas de navegación |
+| App `FoodMatch` | Target de Xcode | Los tres módulos, `SwiftUI` | Composition root (`AppDependencies`) y vistas SwiftUI |
 
-Las dependencias solo apuntan hacia dentro: la app conoce Data y Domain, Data conoce Domain y Domain no conoce a nadie. Al ser módulos distintos, una dependencia en sentido contrario **no compila** ([ADR 0001](../04-decisiones/0001-clean-architecture-con-modulos.md)).
+Las dependencias solo apuntan hacia dentro: la app conoce Data, Presentation y Domain; Data y Presentation conocen Domain, pero no se conocen entre sí, y Domain no conoce a nadie. La forma de la capa de presentación está en el [ADR 0008](../04-decisiones/0008-capa-de-presentacion.md). Al ser módulos distintos, una dependencia en sentido contrario **no compila** ([ADR 0001](../04-decisiones/0001-clean-architecture-con-modulos.md)).
 
 ## 2. El motor de ranking
 

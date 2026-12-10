@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import FoodMatchDomain
+import FoodMatchTestSupport
 
 @Suite("RankRecipesUseCase")
 struct RankRecipesUseCaseTests {
