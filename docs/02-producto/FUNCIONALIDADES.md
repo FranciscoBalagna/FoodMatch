@@ -17,7 +17,7 @@
 | Pantalla | Qué se puede hacer | Diseño |
 | --- | --- | --- |
 | Despensa | Ver la nevera por secciones de urgencia (Caducado, Úsalo ya, Esta semana, Más adelante, Sin fecha) y el congelador; quitar, congelar y descongelar deslizando, con menú contextual o con VoiceOver; corregir la fecha en el detalle | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
-| Añadir a la despensa | Buscar en el catálogo, añadir en un toque con la fecha estimada, formulario con fecha o sin fecha y crear un ingrediente que no está | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
+| Añadir a la despensa | Buscar en el catálogo (50 ingredientes cargados en el primer arranque, ver [CATALOGO-INICIAL.md](CATALOGO-INICIAL.md)), añadir en un toque con la fecha estimada (los congelados van al congelador), formulario con fecha o sin fecha y crear un ingrediente que no está | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
 | Hoy | Lista provisional del ranking, a la espera del swipe | ADR 0008 |
 
 ## Reglas del ranking

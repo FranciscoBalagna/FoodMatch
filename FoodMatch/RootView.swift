@@ -25,6 +25,7 @@ struct RootView: View {
                 .tag(AppTab.pantry)
         }
         .environment(\.dependencies, dependencies)
+        .task { await dependencies.seedStarterCatalogIfNeeded() }
     }
 }
 

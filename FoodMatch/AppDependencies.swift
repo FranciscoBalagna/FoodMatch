@@ -13,6 +13,7 @@ final class AppDependencies {
     private let recipes: any RecipeRepository
     private let pantry: any PantryRepository
     private let mealHistory: any MealHistoryRepository
+    private let onboardingState: any OnboardingStateRepository
     private let now: @Sendable () -> Date
     private let calendar: Calendar
 
@@ -21,6 +22,7 @@ final class AppDependencies {
         recipes: any RecipeRepository,
         pantry: any PantryRepository,
         mealHistory: any MealHistoryRepository,
+        onboardingState: any OnboardingStateRepository,
         now: @escaping @Sendable () -> Date,
         calendar: Calendar
     ) {
@@ -28,19 +30,21 @@ final class AppDependencies {
         self.recipes = recipes
         self.pantry = pantry
         self.mealHistory = mealHistory
+        self.onboardingState = onboardingState
         self.now = now
         self.calendar = calendar
     }
 
     /// Production wiring: one set of SwiftData repositories for the whole app, the real clock
     /// and a calendar that follows the user's time zone changes.
-    convenience init(modelContainer: ModelContainer) {
+    convenience init(modelContainer: ModelContainer, onboardingState: any OnboardingStateRepository = UserDefaultsOnboardingStateRepository()) {
         let repositories = SwiftDataRepositories(modelContainer: modelContainer)
         self.init(
             ingredients: repositories.ingredients,
             recipes: repositories.recipes,
             pantry: repositories.pantry,
             mealHistory: repositories.mealHistory,
+            onboardingState: onboardingState,
             now: { .now },
             calendar: .autoupdatingCurrent
         )
@@ -49,7 +53,10 @@ final class AppDependencies {
     /// For SwiftUI previews: an empty in-memory store, never the real one.
     static func preview() -> AppDependencies {
         do {
-            return AppDependencies(modelContainer: try FoodMatchPersistence.makeContainer(inMemory: true))
+            return AppDependencies(
+                modelContainer: try FoodMatchPersistence.makeContainer(inMemory: true),
+                onboardingState: UserDefaultsOnboardingStateRepository(suiteName: "preview.\(UUID().uuidString)")
+            )
         } catch {
             fatalError("Could not create the preview ModelContainer: \(error)")
         }
@@ -90,6 +97,16 @@ final class AppDependencies {
 
     func makeMovePantryItemUseCase() -> MovePantryItemUseCase {
         MovePantryItemUseCase(pantryRepository: pantry)
+    }
+
+    func makeSeedStarterCatalogUseCase() -> SeedStarterCatalogUseCase {
+        SeedStarterCatalogUseCase(ingredientRepository: ingredients, onboardingState: onboardingState)
+    }
+
+    /// Loads the starter catalogue on the first launch. A failure is not fatal: the user can still
+    /// create ingredients from the add sheet, and the next launch tries again.
+    func seedStarterCatalogIfNeeded() async {
+        _ = try? await makeSeedStarterCatalogUseCase().execute()
     }
 
     func makeCreateIngredientUseCase() -> CreateIngredientUseCase {

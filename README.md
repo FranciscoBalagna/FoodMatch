@@ -190,7 +190,7 @@ Todas estas reglas están cubiertas por tests en [`RankRecipesUseCaseTests`](Foo
 3. Seleccionar un simulador de iOS 17+.
 4. Ejecutar con `Cmd + R`.
 
-> La app tiene dos pestañas: **Hoy** (de momento, una lista con el ranking) y **Despensa** (añadir alimentos con caducidad estimada, verlos por urgencia, congelar, descongelar y quitar). El catálogo empieza vacío: los ingredientes se crean desde la búsqueda de «Añadir».
+> La app tiene dos pestañas: **Hoy** (de momento, una lista con el ranking) y **Despensa** (añadir alimentos con caducidad estimada, verlos por urgencia, congelar, descongelar y quitar). La primera vez que se abre, la app carga un catálogo de 50 ingredientes comunes ([CATALOGO-INICIAL.md](docs/02-producto/CATALOGO-INICIAL.md)); lo que falte se crea desde la búsqueda de «Añadir».
 
 ## Testing
 

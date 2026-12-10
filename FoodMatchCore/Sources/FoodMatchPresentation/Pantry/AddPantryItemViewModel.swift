@@ -123,10 +123,15 @@ public final class AddPantryItemViewModel {
         }
     }
 
-    /// One tap: to the fridge with the estimated date. The sheet stays open to keep adding.
+    /// Where the one-tap add puts an ingredient: frozen products go to the freezer, the rest to the fridge.
+    public func quickAddLocation(for ingredient: Ingredient) -> StorageLocation {
+        ingredient.category == StarterCatalog.frozenCategory && ingredient.isFreezerFriendly ? .freezer : .fridge
+    }
+
+    /// One tap, with the estimated date. The sheet stays open to keep adding.
     @discardableResult
     public func quickAdd(_ ingredient: Ingredient) async -> Bool {
-        await add(ingredientId: ingredient.id, location: .fridge, expiration: .estimated)
+        await add(ingredientId: ingredient.id, location: quickAddLocation(for: ingredient), expiration: .estimated)
     }
 
     /// Full form. `location` falls back to the fridge if the ingredient cannot be frozen.

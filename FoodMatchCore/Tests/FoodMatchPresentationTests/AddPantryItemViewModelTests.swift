@@ -59,6 +59,26 @@ struct AddPantryItemViewModelTests {
         #expect(viewModel.confirmations["yogurt"] == "Añadido · caduca el 16 dic")
     }
 
+    @Test("Frozen products go to the freezer in one tap")
+    func quickAddFrozen() async throws {
+        let peas = try #require(StarterCatalog.ingredients.first { $0.id == "frozen_peas" })
+        let pantry = InMemoryPantryRepository()
+        let ingredients = InMemoryIngredientRepository(ingredients: [peas])
+        let viewModel = AddPantryItemViewModel(
+            ingredients: ingredients,
+            addItem: AddPantryItemUseCase(pantryRepository: pantry, ingredientRepository: ingredients,
+                                          now: { referenceDate }, calendar: testCalendar),
+            createIngredient: CreateIngredientUseCase(ingredientRepository: ingredients),
+            now: { referenceDate },
+            calendar: testCalendar
+        )
+
+        await viewModel.quickAdd(peas)
+
+        #expect(try await pantry.current().items.first?.location == .freezer)
+        #expect(viewModel.confirmations["frozen_peas"] == "Añadido al congelador")
+    }
+
     @Test("Full form: explicit date, no date, and freezer")
     func fullForm() async throws {
         let (viewModel, pantry, _) = makeViewModel()

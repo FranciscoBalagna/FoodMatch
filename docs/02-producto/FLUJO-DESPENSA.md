@@ -1,6 +1,6 @@
 # Flujo de la despensa (Fase 2)
 
-> **Estado:** propuesta de diseño para la Fase 2. Se apoya en el modelo del [ADR 0006](../04-decisiones/0006-caducidad-por-item.md) (`PantryItem` con caducidad opcional y vida típica por ingrediente). Las decisiones marcadas como **pendiente** necesitan el visto bueno del autor antes de construirse.
+> **Estado:** propuesta de diseño para la Fase 2. Se apoya en el modelo del [ADR 0006](../04-decisiones/0006-caducidad-por-item.md) (`PantryItem` con caducidad opcional y vida típica por ingrediente). Las decisiones abiertas están resueltas al final del documento.
 
 ## Objetivo
 
@@ -144,9 +144,10 @@ Con `ContentUnavailableView`:
 
 Cantidades, escáner de códigos de barras, lista de la compra, avisos de caducidad por notificación y «recientes» en el buscador. Todos encajan con la promesa, pero ninguno es necesario para que el ranking funcione con datos reales.
 
-## Decisiones pendientes
+## Decisiones tomadas
 
-| Tema | Propuesta | Por qué importa |
-| --- | --- | --- |
-| Catálogo inicial | Incluir unos 50 ingredientes comunes con su vida típica, cargados en el primer arranque | Sin catálogo, el primer uso obliga a crear cada ingrediente a mano y el camino rápido no existe |
-| Marcar fechas estimadas | No distinguirlas en la Fase 2: el ADR 0006 guarda solo la fecha resultante | Distinguirlas pide un campo nuevo en el esquema (nivel 3). Se puede añadir si en pruebas confunde |
+| Tema | Decisión |
+| --- | --- |
+| Navegación | `TabView` con «Hoy» y «Despensa» |
+| Catálogo inicial | Unos 50 ingredientes comunes con su vida típica, cargados en el primer arranque. Lista en [CATALOGO-INICIAL.md](CATALOGO-INICIAL.md) |
+| Marcar fechas estimadas | No en la Fase 2: se guarda solo la fecha resultante (ADR 0006). Se reconsidera si en pruebas confunde |

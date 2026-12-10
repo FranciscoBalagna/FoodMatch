@@ -98,3 +98,14 @@ public actor InMemoryMealHistoryRepository: MealHistoryRepository {
         entries.filter { $0.selectedAt >= date }
     }
 }
+
+public actor InMemoryOnboardingStateRepository: OnboardingStateRepository {
+    public private(set) var seeded: Bool
+
+    public init(seeded: Bool = false) {
+        self.seeded = seeded
+    }
+
+    public func hasSeededCatalog() async -> Bool { seeded }
+    public func markCatalogSeeded() async { seeded = true }
+}
