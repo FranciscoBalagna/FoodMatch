@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Ingredient: Identifiable, Codable, Equatable, Sendable {
+public struct Ingredient: Identifiable, Codable, Hashable, Sendable {
     public let id: String
     public let name: String
     public let category: String

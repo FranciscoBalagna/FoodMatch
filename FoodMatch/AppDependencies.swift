@@ -92,6 +92,10 @@ final class AppDependencies {
         MovePantryItemUseCase(pantryRepository: pantry)
     }
 
+    func makeCreateIngredientUseCase() -> CreateIngredientUseCase {
+        CreateIngredientUseCase(ingredientRepository: ingredients)
+    }
+
     // MARK: - ViewModels
 
     func makeTodayViewModel() -> TodayViewModel {
@@ -99,6 +103,27 @@ final class AppDependencies {
             rankRecipes: makeRankRecipesUseCase(),
             recordMealSelection: makeRecordMealSelectionUseCase(),
             now: now
+        )
+    }
+
+    func makePantryViewModel() -> PantryViewModel {
+        PantryViewModel(
+            listItems: makeListPantryItemsUseCase(),
+            removeItem: makeRemovePantryItemUseCase(),
+            updateExpiration: makeUpdatePantryItemExpirationUseCase(),
+            moveItem: makeMovePantryItemUseCase(),
+            now: now,
+            calendar: calendar
+        )
+    }
+
+    func makeAddPantryItemViewModel() -> AddPantryItemViewModel {
+        AddPantryItemViewModel(
+            ingredients: ingredients,
+            addItem: makeAddPantryItemUseCase(),
+            createIngredient: makeCreateIngredientUseCase(),
+            now: now,
+            calendar: calendar
         )
     }
 }

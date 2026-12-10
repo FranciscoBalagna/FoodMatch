@@ -10,6 +10,7 @@ Toda la documentación del proyecto vive aquí, junto al código, y se actualiza
 | --- | --- | --- | --- |
 | 1 | `01-mision/` | [MISION.md](01-mision/MISION.md) | ¿Qué problema real resuelve y para quién? |
 | 2 | `02-producto/` | [FUNCIONALIDADES.md](02-producto/FUNCIONALIDADES.md) | ¿Qué hace la app hoy y qué hará? |
+|   |  | [FLUJO-DESPENSA.md](02-producto/FLUJO-DESPENSA.md) | ¿Cómo se añaden alimentos y se ve la despensa en la app? (Fase 2) |
 |   |  | [GLOSARIO.md](02-producto/GLOSARIO.md) | ¿Qué significa cada término (despensa activa, modo antojo, urgencia…)? |
 | 3 | `03-tecnico/` | [ARQUITECTURA.md](03-tecnico/ARQUITECTURA.md) | ¿Cómo está construida y por qué? |
 |   |  | [ESTRUCTURA.md](03-tecnico/ESTRUCTURA.md) | ¿Dónde está cada cosa en el repositorio? |

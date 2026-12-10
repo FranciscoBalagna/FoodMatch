@@ -1,6 +1,6 @@
 # Funcionalidades
 
-> Estado a diciembre de 2026: existen el dominio, la persistencia y el motor de ranking (Fases 1 y 1.5). La interfaz llega en la Fase 2.
+> Estado a diciembre de 2026: existen el dominio, la persistencia y el motor de ranking (Fases 1 y 1.5). La Fase 2 está en marcha: ya hay pestañas Hoy y Despensa, y la Despensa es usable.
 
 ## Disponible en el código
 
@@ -11,6 +11,14 @@
 | Despensa: nevera y congelador | `UseCases/Pantry/` | Varias unidades por ingrediente, cada una con fecha de caducidad opcional (se estima si no se introduce y se puede corregir). Listado por ubicación con estado de caducidad (caducado, úsalo ya, esta semana, más adelante, sin fecha), quitar, corregir la fecha, congelar y descongelar con fecha nueva |
 | Ranking de recetas | `RankRecipesUseCase` | Ver reglas abajo |
 | Historial de comidas | `RecordMealSelectionUseCase` | Alimenta la señal de variedad |
+
+## Disponible en la app
+
+| Pantalla | Qué se puede hacer | Diseño |
+| --- | --- | --- |
+| Despensa | Ver la nevera por secciones de urgencia (Caducado, Úsalo ya, Esta semana, Más adelante, Sin fecha) y el congelador; quitar, congelar y descongelar deslizando, con menú contextual o con VoiceOver; corregir la fecha en el detalle | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
+| Añadir a la despensa | Buscar en el catálogo, añadir en un toque con la fecha estimada, formulario con fecha o sin fecha y crear un ingrediente que no está | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
+| Hoy | Lista provisional del ranking, a la espera del swipe | ADR 0008 |
 
 ## Reglas del ranking
 

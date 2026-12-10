@@ -190,7 +190,7 @@ Todas estas reglas están cubiertas por tests en [`RankRecipesUseCaseTests`](Foo
 3. Seleccionar un simulador de iOS 17+.
 4. Ejecutar con `Cmd + R`.
 
-> La capa de presentación llega en la Fase 2; de momento la vista raíz es un placeholder.
+> La app tiene dos pestañas: **Hoy** (de momento, una lista con el ranking) y **Despensa** (añadir alimentos con caducidad estimada, verlos por urgencia, congelar, descongelar y quitar). El catálogo empieza vacío: los ingredientes se crean desde la búsqueda de «Añadir».
 
 ## Testing
 

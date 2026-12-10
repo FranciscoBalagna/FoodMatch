@@ -7,14 +7,14 @@ FoodMatch/
 │   ├── FoodMatchApp.swift          # @main, crea el ModelContainer y AppDependencies
 │   ├── AppDependencies.swift       # Composition root: repositorios, reloj, calendario y fábricas de ViewModels
 │   ├── RootView.swift              # TabView Hoy / Despensa
-│   └── Features/                   # Vistas SwiftUI por pantalla (Today/, Pantry/)
+│   └── Features/                   # Vistas SwiftUI por pantalla: Today/ y Pantry/ (lista, añadir, detalle, descongelar)
 ├── FoodMatchCore/                  # Paquete Swift local
 │   ├── Package.swift
 │   ├── Sources/
 │   │   ├── FoodMatchDomain/
 │   │   │   ├── Entities/           # Ingredient, Recipe, PantryItem, PantryState, UserFilters…
 │   │   │   ├── Repositories/       # Protocolos, uno por agregado
-│   │   │   └── UseCases/           # RankRecipes, RecordMealSelection y Pantry/ (casos de uso de la despensa)
+│   │   │   └── UseCases/           # RankRecipes, RecordMealSelection, Pantry/ y Catalog/
 │   │   │       └── Scoring/        # Una estrategia por fichero + provider
 │   │   ├── FoodMatchData/
 │   │   │   ├── FoodMatchPersistence.swift   # API pública de la capa

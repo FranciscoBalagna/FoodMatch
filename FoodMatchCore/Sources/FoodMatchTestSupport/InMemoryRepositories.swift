@@ -15,8 +15,8 @@ public struct InMemoryRecipeRepository: RecipeRepository {
     public func upsert(_ recipe: Recipe) async throws {}
 }
 
-public struct InMemoryIngredientRepository: IngredientRepository {
-    public var ingredients: [Ingredient]
+public actor InMemoryIngredientRepository: IngredientRepository {
+    public private(set) var ingredients: [Ingredient]
 
     public init(ingredients: [Ingredient]) {
         self.ingredients = ingredients
@@ -24,8 +24,18 @@ public struct InMemoryIngredientRepository: IngredientRepository {
 
     public func fetchAll() async throws -> [Ingredient] { ingredients }
     public func fetch(byIds ids: [String]) async throws -> [Ingredient] { ingredients.filter { ids.contains($0.id) } }
-    public func upsert(_ ingredient: Ingredient) async throws {}
-    public func delete(id: String) async throws {}
+
+    public func upsert(_ ingredient: Ingredient) async throws {
+        if let index = ingredients.firstIndex(where: { $0.id == ingredient.id }) {
+            ingredients[index] = ingredient
+        } else {
+            ingredients.append(ingredient)
+        }
+    }
+
+    public func delete(id: String) async throws {
+        ingredients.removeAll { $0.id == id }
+    }
 }
 
 public actor InMemoryPantryRepository: PantryRepository {

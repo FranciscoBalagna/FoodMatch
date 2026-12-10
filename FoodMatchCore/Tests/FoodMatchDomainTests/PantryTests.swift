@@ -125,6 +125,12 @@ struct AddPantryItemUseCaseTests {
         #expect(try await sut.execute(ingredientId: "eggs").expiresAt == nil)
     }
 
+    @Test("An explicit 'no date' wins over the estimate")
+    func explicitNoDate() async throws {
+        let item = try await makeSUT(InMemoryPantryRepository()).execute(ingredientId: "yogurt", location: .fridge, expiration: .none)
+        #expect(item.expiresAt == nil)
+    }
+
     @Test("Adding an unknown ingredient throws")
     func unknownIngredient() async {
         await #expect(throws: PantryError.unknownIngredient(id: "ghost")) {

@@ -21,6 +21,10 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 | `EntityTests` | Límites del nivel de esfuerzo y registro del historial |
 | `PantryTests` | Días hasta la caducidad, caducado frente a caduca hoy, cambio de día, congelados sin fecha, varias unidades del mismo ingrediente, congelar y descongelar, y `AddPantryItemUseCase` (estimación por vida típica, fecha del envase, ingrediente desconocido) |
 | `PantryUseCaseTests` | Estado de caducidad por días y umbrales iguales a los de la urgencia, orden de la nevera (caducado y más cercano primero, sin fecha al final) y del congelador (lo último añadido primero), unidades huérfanas ocultas, quitar, corregir o borrar la fecha, y congelar y descongelar |
+| `CreateIngredientUseCaseTests` | Nombre recortado, sin vida típica si es duradero, reutilizar un nombre existente sin distinguir mayúsculas ni tildes y nombre vacío |
+| `PantryFormatterTests` | Etiquetas relativas de caducidad («Caducó ayer», «Caduca hoy», «En 3 días», «15 dic»), congelados, frase para VoiceOver y confirmación de añadido |
+| `PantryViewModelTests` | Despensa vacía, secciones por urgencia sin secciones vacías, etiquetas accesibles, solo se congela lo congelable, aviso de todo caducado, quitar, congelar, descongelar con fecha propuesta, corregir la fecha sin cerrar el detalle, errores y rango de fechas |
+| `AddPantryItemViewModelTests` | Catálogo agrupado y búsqueda sin tildes, añadir en un toque con fecha estimada y confirmación, formulario completo (fecha, sin fecha, congelador), lo no congelable va a la nevera y crear un ingrediente desde la búsqueda |
 | `TodayViewModelTests` | Carga del ranking, despensa vacía sin error, descartar una receta hasta que cambian los filtros, elegir una receta (registra el historial con el reloj inyectado y navega al detalle) y error de carga |
 
 ## Garantías
@@ -32,4 +36,3 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 ## Qué falta
 
 - Tests de integración de los repositorios SwiftData con un `ModelContainer` en memoria (necesitan macOS).
-- Tests de los ViewModels de la despensa (Fase 2).
