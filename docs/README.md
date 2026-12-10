@@ -12,6 +12,7 @@ Toda la documentación del proyecto vive aquí, junto al código, y se actualiza
 | 2 | `02-producto/` | [FUNCIONALIDADES.md](02-producto/FUNCIONALIDADES.md) | ¿Qué hace la app hoy y qué hará? |
 |   |  | [FLUJO-DESPENSA.md](02-producto/FLUJO-DESPENSA.md) | ¿Cómo se añaden alimentos y se ve la despensa en la app? (Fase 2) |
 |   |  | [CATALOGO-INICIAL.md](02-producto/CATALOGO-INICIAL.md) | ¿Con qué ingredientes arranca la app? |
+|   |  | [RECETAS-INICIALES.md](02-producto/RECETAS-INICIALES.md) | ¿Qué recetas de ejemplo trae la app? |
 |   |  | [GLOSARIO.md](02-producto/GLOSARIO.md) | ¿Qué significa cada término (despensa activa, modo antojo, urgencia…)? |
 | 3 | `03-tecnico/` | [ARQUITECTURA.md](03-tecnico/ARQUITECTURA.md) | ¿Cómo está construida y por qué? |
 |   |  | [ESTRUCTURA.md](03-tecnico/ESTRUCTURA.md) | ¿Dónde está cada cosa en el repositorio? |

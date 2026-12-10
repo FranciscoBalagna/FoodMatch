@@ -5,7 +5,7 @@
 ## Reglas
 
 - Se cargan **una sola vez**, en el primer arranque con el catálogo vacío. Si el usuario borra o edita uno, no vuelve a aparecer.
-- El `id` es estable y en inglés (`snake_case`): las recetas de ejemplo lo usarán como referencia.
+- El `id` es estable y en inglés (`snake_case`): las [recetas de ejemplo](RECETAS-INICIALES.md) lo usan como referencia.
 - **Vida típica** = días que dura en nevera desde la compra, ya abierto o fresco. Es una estimación prudente que el usuario corrige con un toque; ante la duda, se elige el valor más corto, porque avisar un día antes no hace daño y avisar tarde sí.
 - Los duraderos no tienen vida típica: quedan «Sin fecha» salvo que el usuario la ponga.
 - Categorías: las mismas del formulario de crear ingrediente.

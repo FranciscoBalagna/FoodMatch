@@ -3,16 +3,23 @@ import FoodMatchDomain
 
 // Shared by the test targets of every module: in-memory repositories with no persistence.
 
-public struct InMemoryRecipeRepository: RecipeRepository {
-    public var recipes: [Recipe]
+public actor InMemoryRecipeRepository: RecipeRepository {
+    public private(set) var recipes: [Recipe]
 
-    public init(recipes: [Recipe]) {
+    public init(recipes: [Recipe] = []) {
         self.recipes = recipes
     }
 
     public func fetchAll() async throws -> [Recipe] { recipes }
     public func fetch(id: String) async throws -> Recipe? { recipes.first { $0.id == id } }
-    public func upsert(_ recipe: Recipe) async throws {}
+
+    public func upsert(_ recipe: Recipe) async throws {
+        if let index = recipes.firstIndex(where: { $0.id == recipe.id }) {
+            recipes[index] = recipe
+        } else {
+            recipes.append(recipe)
+        }
+    }
 }
 
 public actor InMemoryIngredientRepository: IngredientRepository {
@@ -101,11 +108,15 @@ public actor InMemoryMealHistoryRepository: MealHistoryRepository {
 
 public actor InMemoryOnboardingStateRepository: OnboardingStateRepository {
     public private(set) var seeded: Bool
+    public private(set) var recipesSeeded: Bool
 
-    public init(seeded: Bool = false) {
+    public init(seeded: Bool = false, recipesSeeded: Bool = false) {
         self.seeded = seeded
+        self.recipesSeeded = recipesSeeded
     }
 
     public func hasSeededCatalog() async -> Bool { seeded }
     public func markCatalogSeeded() async { seeded = true }
+    public func hasSeededRecipes() async -> Bool { recipesSeeded }
+    public func markRecipesSeeded() async { recipesSeeded = true }
 }

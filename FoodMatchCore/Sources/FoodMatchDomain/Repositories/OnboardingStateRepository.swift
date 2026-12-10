@@ -4,4 +4,6 @@ import Foundation
 public protocol OnboardingStateRepository: Sendable {
     func hasSeededCatalog() async -> Bool
     func markCatalogSeeded() async
+    func hasSeededRecipes() async -> Bool
+    func markRecipesSeeded() async
 }

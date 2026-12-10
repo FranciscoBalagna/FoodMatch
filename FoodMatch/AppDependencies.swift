@@ -103,10 +103,15 @@ final class AppDependencies {
         SeedStarterCatalogUseCase(ingredientRepository: ingredients, onboardingState: onboardingState)
     }
 
-    /// Loads the starter catalogue on the first launch. A failure is not fatal: the user can still
-    /// create ingredients from the add sheet, and the next launch tries again.
-    func seedStarterCatalogIfNeeded() async {
+    func makeSeedStarterRecipesUseCase() -> SeedStarterRecipesUseCase {
+        SeedStarterRecipesUseCase(recipeRepository: recipes, ingredientRepository: ingredients, onboardingState: onboardingState)
+    }
+
+    /// Loads the starter catalogue and then the sample recipes on the first launch (recipes need the catalogue).
+    /// A failure is not fatal: the user can still create ingredients from the add sheet, and the next launch tries again.
+    func seedStarterContentIfNeeded() async {
         _ = try? await makeSeedStarterCatalogUseCase().execute()
+        _ = try? await makeSeedStarterRecipesUseCase().execute()
     }
 
     func makeCreateIngredientUseCase() -> CreateIngredientUseCase {

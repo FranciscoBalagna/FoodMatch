@@ -4,6 +4,7 @@ import FoodMatchDomain
 /// Guarda los hechos de primera ejecución en `UserDefaults`: no son datos del usuario ni se sincronizan.
 public struct UserDefaultsOnboardingStateRepository: OnboardingStateRepository {
     private static let catalogSeededKey = "onboarding.catalogSeeded"
+    private static let recipesSeededKey = "onboarding.recipesSeeded"
     private let suiteName: String?
 
     /// - Parameter suiteName: `nil` para `UserDefaults.standard`; otro valor para aislar previews o tests.
@@ -21,5 +22,13 @@ public struct UserDefaultsOnboardingStateRepository: OnboardingStateRepository {
 
     public func markCatalogSeeded() async {
         defaults.set(true, forKey: Self.catalogSeededKey)
+    }
+
+    public func hasSeededRecipes() async -> Bool {
+        defaults.bool(forKey: Self.recipesSeededKey)
+    }
+
+    public func markRecipesSeeded() async {
+        defaults.set(true, forKey: Self.recipesSeededKey)
     }
 }

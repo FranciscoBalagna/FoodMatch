@@ -45,6 +45,7 @@ struct TodayScreen: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
+                .refreshable { await viewModel.load() }
             }
         }
     }

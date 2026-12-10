@@ -7,7 +7,7 @@
 | Funcionalidad | Dónde | Notas |
 | --- | --- | --- |
 | Catálogo de ingredientes (alta, edición, borrado) | `IngredientRepository` | Cada ingrediente indica si es perecedero y si se puede congelar. Al borrarlo se quita de la despensa; si alguna receta lo usa, se archiva en vez de borrarse ([ADR 0010](../04-decisiones/0010-archivar-ingredientes-en-uso.md)) |
-| Catálogo de recetas | `RecipeRepository` | Ingredientes, nivel de esfuerzo de 1 a 5, si el plato se puede congelar y enlace opcional |
+| Catálogo de recetas | `RecipeRepository` | Ingredientes, nivel de esfuerzo de 1 a 5, si el plato se puede congelar y enlace opcional. La app trae 15 recetas de ejemplo que se cargan en el primer arranque ([RECETAS-INICIALES.md](RECETAS-INICIALES.md)) |
 | Despensa: nevera y congelador | `UseCases/Pantry/` | Varias unidades por ingrediente, cada una con fecha de caducidad opcional (se estima si no se introduce y se puede corregir). Listado por ubicación con estado de caducidad (caducado, úsalo ya, esta semana, más adelante, sin fecha), quitar, corregir la fecha, congelar y descongelar con fecha nueva |
 | Ranking de recetas | `RankRecipesUseCase` | Ver reglas abajo |
 | Historial de comidas | `RecordMealSelectionUseCase` | Alimenta la señal de variedad |
@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | Despensa | Ver la nevera por secciones de urgencia (Caducado, Úsalo ya, Esta semana, Más adelante, Sin fecha) y el congelador; quitar, congelar y descongelar deslizando, con menú contextual o con VoiceOver; corregir la fecha en el detalle | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
 | Añadir a la despensa | Buscar en el catálogo (50 ingredientes cargados en el primer arranque, ver [CATALOGO-INICIAL.md](CATALOGO-INICIAL.md)), añadir en un toque con la fecha estimada (los congelados van al congelador), formulario con fecha o sin fecha y crear un ingrediente que no está | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
-| Hoy | Lista provisional del ranking, a la espera del swipe | ADR 0008 |
+| Hoy | Lista provisional del ranking, a la espera del swipe. Se recalcula al volver a la pestaña y al deslizar hacia abajo | ADR 0008 |
 
 ## Reglas del ranking
 
