@@ -20,6 +20,7 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 | `ScoringStrategyTests` | Cada estrategia por separado, pesos que suman 1 y modo antojo sin señales de despensa |
 | `EntityTests` | Límites del nivel de esfuerzo y registro del historial |
 | `PantryTests` | Días hasta la caducidad, caducado frente a caduca hoy, cambio de día, congelados sin fecha, varias unidades del mismo ingrediente, congelar y descongelar, y `AddPantryItemUseCase` (estimación por vida típica, fecha del envase, ingrediente desconocido) |
+| `PantryUseCaseTests` | Estado de caducidad por días y umbrales iguales a los de la urgencia, orden de la nevera (caducado y más cercano primero, sin fecha al final) y del congelador (lo último añadido primero), unidades huérfanas ocultas, quitar, corregir o borrar la fecha, y congelar y descongelar |
 
 ## Garantías
 

@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Catálogo de ingredientes (alta, edición, borrado) | `IngredientRepository` | Cada ingrediente indica si es perecedero y si se puede congelar |
 | Catálogo de recetas | `RecipeRepository` | Ingredientes, nivel de esfuerzo de 1 a 5, si el plato se puede congelar y enlace opcional |
-| Despensa: nevera y congelador | `PantryRepository`, `AddPantryItemUseCase` | Varias unidades por ingrediente, cada una con fecha de caducidad opcional (se estima si no se introduce y se puede corregir). Congelar conserva la fecha; al descongelar se indica una nueva |
+| Despensa: nevera y congelador | `UseCases/Pantry/` | Varias unidades por ingrediente, cada una con fecha de caducidad opcional (se estima si no se introduce y se puede corregir). Listado por ubicación con estado de caducidad (caducado, úsalo ya, esta semana, más adelante, sin fecha), quitar, corregir la fecha, congelar y descongelar con fecha nueva |
 | Ranking de recetas | `RankRecipesUseCase` | Ver reglas abajo |
 | Historial de comidas | `RecordMealSelectionUseCase` | Alimenta la señal de variedad |
 

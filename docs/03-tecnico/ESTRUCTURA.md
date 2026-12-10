@@ -12,7 +12,7 @@ FoodMatch/
 │   │   ├── FoodMatchDomain/
 │   │   │   ├── Entities/           # Ingredient, Recipe, PantryItem, PantryState, UserFilters…
 │   │   │   ├── Repositories/       # Protocolos, uno por agregado
-│   │   │   └── UseCases/           # RankRecipes, RecordMealSelection
+│   │   │   └── UseCases/           # RankRecipes, RecordMealSelection y Pantry/ (casos de uso de la despensa)
 │   │   │       └── Scoring/        # Una estrategia por fichero + provider
 │   │   └── FoodMatchData/
 │   │       ├── FoodMatchPersistence.swift   # API pública de la capa

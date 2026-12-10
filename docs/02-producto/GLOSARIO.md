@@ -7,6 +7,7 @@
 | Activo / nevera | `StorageLocation.fridge` | Listo para usar hoy, si no ha caducado |
 | Congelado | `StorageLocation.freezer` | A salvo de caducar, pero necesita descongelarse. Su fecha no cuenta |
 | Caducidad | `expiresAt` | Fecha de caducidad de una unidad. Lo que caduca hoy aún se puede usar; desde mañana, no |
+| Estado de caducidad | `ExpirationStatus` | Cómo se presenta una unidad: caducado, úsalo ya (hoy o mañana), esta semana (2 a 6 días), más adelante (7 o más), sin fecha o congelado |
 | Vida típica | `defaultShelfLifeDays` | Días que suele durar un ingrediente en nevera. Sirve para estimar la caducidad si no se introduce |
 | Perecedero | `ExpirationType.high` | Ingrediente fresco con riesgo real de estropearse |
 | Duradero | `ExpirationType.durable` | Conservas, pasta, legumbres: sin presión de tiempo |
