@@ -29,8 +29,9 @@ Las estrategias implementan `RecipeScoringStrategy` y las elige un `RecipeScorin
 - SwiftData con un modelo `@Model` por agregado y sufijo `Entity` ([ADR 0002](../04-decisiones/0002-swiftdata.md)).
 - La conversión entre modelo y entidad de dominio se hace con `toDomain()` / `fromDomain()`; el dominio nunca ve un `@Model`.
 - Cada repositorio es un `@ModelActor`, con su propio `ModelContext` fuera del hilo principal.
-- La despensa es una fila por unidad (`PantryItemEntity`), sin `.unique` y con valores por defecto, compatible con CloudKit.
-- El esquema está versionado: `FoodMatchSchemaV1` y `FoodMatchMigrationPlan` (todavía sin etapas). Cada cambio en un `@Model` añade una versión y una etapa.
+- La despensa es una fila por unidad (`PantryItemEntity`).
+- Todos los modelos son compatibles con CloudKit: sin `@Attribute(.unique)` y con propiedades opcionales o con valor por defecto. La unicidad del `id` la garantizan los repositorios, que buscan antes de insertar.
+- El esquema está versionado: los `@Model` se definen dentro de `FoodMatchSchemaV1` y el resto del módulo los usa con un `typealias`. `FoodMatchMigrationPlan` todavía no tiene etapas. Cada cambio en un `@Model` añade una versión y una etapa, y la V1 queda congelada.
 
 ## 4. Concurrencia
 
@@ -41,4 +42,3 @@ Swift 6 en modo estricto. Todas las entidades y protocolos de dominio son `Senda
 | Tema | Impacto | Cuándo abordarlo |
 | --- | --- | --- |
 | Borrar un ingrediente no limpia la despensa ni las recetas | Quedan ids huérfanos | Con la pantalla de catálogo (Fase 2) |
-| `IngredientEntity`, `RecipeEntity` y `MealHistoryEntryEntity` usan `@Attribute(.unique)` | No es compatible con CloudKit | Antes de la Fase 5, con una versión nueva del esquema |
