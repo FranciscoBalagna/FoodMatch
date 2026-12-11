@@ -20,9 +20,12 @@ struct ThawSheet: View {
                     }
                 } header: {
                     Text("¿Hasta cuándo dura descongelado?")
+                } footer: {
+                    Text("La fecha del envase ya no vale una vez descongelado.")
+                        .font(.footnote)
                 }
             }
-            .navigationTitle(viewModel.detail(for: itemId)?.ingredient.name ?? "Descongelar")
+            .navigationTitle(viewModel.detail(for: itemId).map { "Descongelar \($0.ingredient.name.lowercased())" } ?? "Descongelar")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

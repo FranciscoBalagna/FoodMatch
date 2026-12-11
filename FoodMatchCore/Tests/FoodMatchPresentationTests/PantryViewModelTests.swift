@@ -47,7 +47,6 @@ struct PantryViewModelTests {
         #expect(viewModel.fridgeCount == 3)
         #expect(viewModel.freezerCount == 1)
         #expect(viewModel.freezerRows.map(\.expirationLabel) == ["Congelado ayer"])
-        #expect(!viewModel.isEverythingInFridgeExpired)
     }
 
     @Test("Rows carry the accessibility phrase and only freezable fridge items can be frozen")
@@ -63,11 +62,11 @@ struct PantryViewModelTests {
         #expect(rows.map(\.canFreeze) == [true, false])
     }
 
-    @Test("Warns when everything in the fridge has expired")
+    @Test("When everything in the fridge has expired, only the «Caducado» section remains")
     func everythingExpired() async {
         let (viewModel, _) = makeViewModel([Fixtures.item("eggs", expiresIn: -1), Fixtures.item("spinach", expiresIn: -3)])
         await viewModel.load()
-        #expect(viewModel.isEverythingInFridgeExpired)
+        #expect(viewModel.fridgeSections.map(\.section) == [.expired])
     }
 
     @Test("Removing reloads the list and closes the sheet")

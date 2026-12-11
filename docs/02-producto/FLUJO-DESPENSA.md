@@ -132,7 +132,7 @@ Con `ContentUnavailableView`:
 | Despensa vacía (primera vez) | «Tu nevera está vacía» | «Añade lo que tienes en casa y te diré qué cocinar con ello.» | Botón «Añadir alimentos» |
 | Congelador vacío | «Nada en el congelador» | «Congela lo que no vayas a usar a tiempo deslizando a la derecha en la nevera.» | Ninguna |
 | Búsqueda sin resultados | `ContentUnavailableView.search` | | Fila «Crear "…"» |
-| Nevera con todo caducado | Se ve la sección «Caducado» y, encima, el aviso «Nada de esto cuenta para las recetas.» | | |
+| Nevera con todo caducado | Se ve solo la sección «Caducado», con su cabecera y su pie; no hay aviso aparte ([JERARQUIA-TEXTO.md](JERARQUIA-TEXTO.md)) | | |
 
 ## 6. Accesibilidad
 

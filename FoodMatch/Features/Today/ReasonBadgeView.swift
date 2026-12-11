@@ -1,13 +1,15 @@
 import SwiftUI
 import FoodMatchPresentation
 
-/// One ranking reason: icon + text, tinted by tone. Provisional styling until the Today design is final.
+/// The main ranking reason of a recipe: icon + text, tinted only when it asks for action (JERARQUIA-TEXTO.md).
 struct ReasonBadgeView: View {
     let badge: ReasonBadge
 
     var body: some View {
         Label(badge.text, systemImage: badge.systemImage)
             .font(.subheadline)
+            .fontWeight(.medium)
+            .monospacedDigit()
             .foregroundStyle(color)
     }
 
@@ -15,7 +17,6 @@ struct ReasonBadgeView: View {
         switch badge.tone {
         case .urgent: .red
         case .warning: .orange
-        case .positive: .green
         case .neutral: .secondary
         }
     }

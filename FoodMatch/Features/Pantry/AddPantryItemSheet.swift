@@ -85,8 +85,8 @@ struct AddPantryItemSheet: View {
                     Text(ingredient.name)
                     if let confirmation = viewModel.confirmations[ingredient.id] {
                         Text(confirmation)
-                            .font(.subheadline)
-                            .foregroundStyle(.green)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                             .transition(.opacity)
                     }
                 }
@@ -100,7 +100,8 @@ struct AddPantryItemSheet: View {
                 }
             } label: {
                 Image(systemName: "plus.circle.fill")
-                    .font(.title2)
+                    .imageScale(.large)
+                    .frame(minWidth: 44, minHeight: 44)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Añadir \(ingredient.name) a la nevera")
@@ -203,7 +204,8 @@ struct CreateIngredientForm: View {
             .pickerStyle(.segmented)
             Toggle("Se puede congelar", isOn: $draft.isFreezerFriendly)
             if draft.expirationType == .high {
-                Stepper("Dura en nevera: \(draft.shelfLifeDays) días", value: $draft.shelfLifeDays, in: 1...60)
+                Stepper("Dura en nevera: \(draft.shelfLifeDays) \(draft.shelfLifeDays == 1 ? "día" : "días")",
+                        value: $draft.shelfLifeDays, in: 1...60)
             }
         }
         .navigationTitle("Nuevo ingrediente")

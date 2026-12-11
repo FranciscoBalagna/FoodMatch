@@ -10,9 +10,8 @@ public struct ReasonBadge: Equatable, Hashable, Sendable, Identifiable {
         case urgent
         /// Needs attention soon or an action (thaw).
         case warning
-        /// A point in favour.
-        case positive
-        /// Plain information.
+        /// Plain information, good news included: the symbol says it is good, colour is kept for what needs action
+        /// (JERARQUIA-TEXTO.md).
         case neutral
     }
 
@@ -43,7 +42,7 @@ public struct ReasonBadge: Equatable, Hashable, Sendable, Identifiable {
         case let .needsThawing(ingredients):
             self.init(text: "Descongela \(Self.list(ingredients.map(\.name)))", systemImage: "snowflake", tone: .warning)
         case .allIngredientsAvailable:
-            self.init(text: "Lo tienes todo", systemImage: "checkmark.circle", tone: .positive)
+            self.init(text: "Lo tienes todo", systemImage: "checkmark.circle", tone: .neutral)
         case let .missingIngredients(named, count):
             // Name them while the list stays short; beyond two, a count reads better on a card.
             let text = if named.count == count, count <= 2 {
@@ -51,11 +50,12 @@ public struct ReasonBadge: Equatable, Hashable, Sendable, Identifiable {
             } else {
                 count == 1 ? "Falta 1 ingrediente" : "Faltan \(count) ingredientes"
             }
-            self.init(text: text, systemImage: "cart", tone: .warning)
+            // Missing something is information, not urgency: orange stays for what expires this week.
+            self.init(text: text, systemImage: "cart", tone: .neutral)
         case .notCookedRecently(nil):
-            self.init(text: "Nunca la has hecho", systemImage: "sparkles", tone: .positive)
+            self.init(text: "Nunca la has hecho", systemImage: "sparkles", tone: .neutral)
         case let .notCookedRecently(daysAgo?):
-            self.init(text: "Hace \(daysAgo) días que no la haces", systemImage: "calendar", tone: .positive)
+            self.init(text: "Hace \(daysAgo) días que no la haces", systemImage: "calendar", tone: .neutral)
         case let .cookedRecently(daysAgo):
             let when = switch daysAgo {
             case ...0: "hoy"

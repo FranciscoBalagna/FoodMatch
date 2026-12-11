@@ -30,7 +30,7 @@ Restricciones:
 - Los pesos y las reglas del ranking no cambian.
 
 ### Presentación
-- `FoodMatchPresentation` traduce cada motivo a un `ReasonBadge` con texto, nombre de icono (SF Symbol) y un tono (`urgent`, `positive`, `neutral`, `warning`). Esa traducción se testea con Swift Testing.
+- `FoodMatchPresentation` traduce cada motivo a un `ReasonBadge` con texto, nombre de icono (SF Symbol) y un tono (`urgent`, `positive`, `neutral`, `warning`). Esa traducción se testea con Swift Testing. (`positive` se quitó al aplicar [JERARQUIA-TEXTO.md](../02-producto/JERARQUIA-TEXTO.md): lo bueno va en gris con su símbolo.)
 - Las vistas solo convierten el tono en color y muestran como mucho dos o tres insignias por receta. La paleta y la forma concretas las decide Product.
 
 ## Alternativas

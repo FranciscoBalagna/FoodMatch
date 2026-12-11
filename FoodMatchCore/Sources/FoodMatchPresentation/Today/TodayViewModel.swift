@@ -39,6 +39,12 @@ public final class TodayViewModel {
         (state.value ?? []).filter { !discardedIds.contains($0.id) }
     }
 
+    /// True when recipes are listed but none uses anything at home: Today then suggests filling the pantry.
+    /// Not shown in craving mode, which ignores the pantry on purpose.
+    public var showsEmptyPantryHint: Bool {
+        !filters.cravingMode && !visibleRecipes.isEmpty && visibleRecipes.allSatisfy { $0.matchPercentage == 0 }
+    }
+
     /// Up to three reasons to show on the recipe card (ADR 0009).
     public func badges(for result: RecipeRankingResult) -> [ReasonBadge] {
         ReasonBadge.badges(for: result)

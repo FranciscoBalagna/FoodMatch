@@ -52,6 +52,19 @@ struct TodayViewModelTests {
 
         #expect(viewModel.visibleRecipes.map(\.recipe.id) == ["salad"])
         #expect(viewModel.visibleRecipes.first?.isFullyAvailable == false)
+        #expect(viewModel.showsEmptyPantryHint)
+    }
+
+    @Test("the empty-pantry hint goes away once a recipe uses something at home")
+    func emptyPantryHintOnlyWithNothingAtHome() async {
+        let viewModel = makeViewModel(
+            recipes: [Fixtures.recipe("salad", ["spinach", "eggs"]), Fixtures.recipe("pasta", ["pasta"])],
+            pantry: Fixtures.pantry(active: ["spinach"])
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.showsEmptyPantryHint == false)
     }
 
     @Test("discarding hides the recipe until the filters change")

@@ -97,12 +97,6 @@ struct PantryScreen: View {
             emptySection(title: "Nada en la nevera", systemImage: "refrigerator",
                          text: "Añade lo que tengas con el botón +.")
         } else {
-            if viewModel.isEverythingInFridgeExpired {
-                Section {
-                    Label("Nada de esto cuenta para las recetas.", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.red)
-                }
-            }
             ForEach(viewModel.fridgeSections) { section in
                 Section {
                     ForEach(section.rows) { row in

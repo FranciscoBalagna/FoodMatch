@@ -64,11 +64,6 @@ public final class PantryViewModel {
         overview.freezer.map { PantryRow(detail: $0, formatter: formatter) }
     }
 
-    /// Everything in the fridge has expired: the list warns that none of it counts for recipes.
-    public var isEverythingInFridgeExpired: Bool {
-        !overview.fridge.isEmpty && overview.fridge.allSatisfy { $0.status == .expired }
-    }
-
     public func detail(for itemId: String) -> PantryItemDetail? {
         (overview.fridge + overview.freezer).first { $0.id == itemId }
     }

@@ -2,7 +2,7 @@ import SwiftUI
 import FoodMatchDomain
 import FoodMatchPresentation
 
-/// Detail of one unit: where it is, its expiration date (fridge only), when it was added, and removing it.
+/// Detail of one unit: its expiration date first (fridge only), then where it is and when it was added, then actions.
 struct PantryItemDetailView: View {
     let viewModel: PantryViewModel
     let itemId: String
@@ -27,12 +27,6 @@ struct PantryItemDetailView: View {
 
     private func form(for detail: PantryItemDetail) -> some View {
         Form {
-            Section {
-                LabeledContent("Categoría", value: detail.ingredient.category)
-                LabeledContent("Dónde", value: detail.item.location == .fridge ? "Nevera" : "Congelador")
-                LabeledContent("Añadido el", value: viewModel.formatter.shortDate(detail.item.addedAt))
-            }
-
             if detail.item.location == .fridge {
                 Section("Caducidad") {
                     Toggle("Sin fecha", isOn: noDateBinding(for: detail))
@@ -46,9 +40,14 @@ struct PantryItemDetailView: View {
                             in: viewModel.expirationDateRange,
                             displayedComponents: .date
                         )
-                        .datePickerStyle(.graphical)
+                        .datePickerStyle(.compact)
                     }
                 }
+            }
+
+            Section {
+                LabeledContent("Dónde", value: detail.item.location == .fridge ? "Nevera" : "Congelador")
+                LabeledContent("Añadido el", value: viewModel.formatter.shortDate(detail.item.addedAt))
             }
 
             Section {

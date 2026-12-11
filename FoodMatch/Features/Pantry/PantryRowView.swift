@@ -16,12 +16,14 @@ struct PantryRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.title)
                 Text(row.subtitle)
-                    .font(.subheadline)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
             }
             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Text(row.expirationLabel)
                 .font(.subheadline)
+                .fontWeight(.medium)
+                .monospacedDigit()
                 .foregroundStyle(tone.color)
         }
         .contentShape(Rectangle())

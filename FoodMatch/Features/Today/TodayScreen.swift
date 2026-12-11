@@ -32,21 +32,44 @@ struct TodayScreen: View {
                 ContentUnavailableView(
                     "Todavía no hay recetas",
                     systemImage: "fork.knife",
-                    description: Text("Cuando añadas recetas, aquí verás cuáles te convienen hoy.")
+                    description: Text("Pronto podrás añadir las tuyas.")
                 )
             } else {
-                List(viewModel.visibleRecipes) { result in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(result.recipe.name)
-                            .font(.headline)
-                        ForEach(viewModel.badges(for: result)) { badge in
-                            ReasonBadgeView(badge: badge)
-                        }
+                List {
+                    if viewModel.showsEmptyPantryHint {
+                        Text("Añade lo que tienes en la Despensa para ver primero lo que puedes cocinar ya.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .listRowBackground(Color.clear)
                     }
-                    .accessibilityElement(children: .combine)
+                    ForEach(viewModel.visibleRecipes) { result in
+                        RecipeRow(name: result.recipe.name, badges: viewModel.badges(for: result))
+                    }
                 }
                 .refreshable { await viewModel.load() }
             }
         }
+    }
+}
+
+/// Name first, then the main reason with its tone, then the rest in one quiet line (JERARQUIA-TEXTO.md).
+private struct RecipeRow: View {
+    let name: String
+    let badges: [ReasonBadge]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(name)
+                .font(.headline)
+            if let main = badges.first {
+                ReasonBadgeView(badge: main)
+            }
+            if badges.count > 1 {
+                Text(badges.dropFirst().map(\.text).joined(separator: " · "))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
