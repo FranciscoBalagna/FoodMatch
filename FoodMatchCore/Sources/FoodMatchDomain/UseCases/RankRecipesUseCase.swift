@@ -51,9 +51,8 @@ public struct RankRecipesUseCase: Sendable {
         let fridgeExpirations = pantry.earliestFridgeExpirationByIngredientId(asOf: now, calendar: calendar)
 
         // NOW: solo lo que ya está en la nevera. TOMORROW: también lo congelado (da tiempo a descongelar).
-        let availableSet: Set<String> = filters.timingPreference == .now
-            ? activeSet
-            : pantry.usableIngredientIds(in: [.fridge, .freezer], asOf: now, calendar: calendar)
+        let atHomeSet = pantry.usableIngredientIds(in: [.fridge, .freezer], asOf: now, calendar: calendar)
+        let availableSet: Set<String> = filters.timingPreference == .now ? activeSet : atHomeSet
 
         // Última vez que se cocinó cada receta, para el VarietyScorer.
         let lastSelectionByRecipe: [String: Date] = history.reduce(into: [:]) { partial, entry in
@@ -70,8 +69,13 @@ public struct RankRecipesUseCase: Sendable {
             guard recipe.lazinessLevel <= filters.lazinessLevel else { return nil }
             guard !recipe.ingredientIds.isEmpty else { return nil } // datos corruptos, se descarta
 
-            let missingIds = recipe.ingredientIds.filter { !availableSet.contains($0) }
-            let matchPercentage = Double(recipe.ingredientIds.count - missingIds.count) / Double(recipe.ingredientIds.count)
+            // La coincidencia (y con ella el score) cuenta lo que vale según NOW o TOMORROW.
+            let notAvailableCount = recipe.ingredientIds.filter { !availableSet.contains($0) }.count
+            let matchPercentage = Double(recipe.ingredientIds.count - notAvailableCount) / Double(recipe.ingredientIds.count)
+            // Para explicar y agrupar se separa lo que no hay en casa de lo que solo está congelado (ADR 0011).
+            let missingIds = recipe.ingredientIds.filter { !atHomeSet.contains($0) }
+            let toThawIds = recipe.ingredientIds.filter { atHomeSet.contains($0) && !activeSet.contains($0) }
+            let mustThawBeforeCooking = filters.timingPreference == .now && !toThawIds.isEmpty
 
             // No hay mínimo de coincidencia: se muestran todas las recetas y la disponibilidad solo las ordena (ADR 0011).
 
@@ -96,30 +100,69 @@ public struct RankRecipesUseCase: Sendable {
                 score: normalizedScore,
                 matchPercentage: matchPercentage,
                 missingIngredientIds: missingIds,
-                isFullyAvailable: missingIds.isEmpty,
-                reasons: Self.reasons(from: contributions, context: context)
+                ingredientIdsToThaw: toThawIds,
+                isFullyAvailable: missingIds.isEmpty && !mustThawBeforeCooking,
+                availabilityTier: Self.availabilityTier(missingCount: missingIds.count, mustThaw: mustThawBeforeCooking),
+                reasons: Self.reasons(
+                    from: contributions,
+                    context: context,
+                    availability: Self.availabilityReasons(missingIds: missingIds, toThawIds: toThawIds,
+                                                           ingredientsById: ingredientsById)
+                )
             )
         }
 
-        return results.sorted(by: Self.rankingOrder)
+        // En modo antojo la despensa no ordena: solo el score (ADR 0011).
+        let byTier = !filters.cravingMode
+        return results.sorted { Self.rankingOrder($0, $1, byTier: byTier) }
+    }
+
+    /// 0: se puede hacer ya · 1: hay que descongelar antes · 2, 3, 4: faltan 1, 2, o 3 o más ingredientes.
+    static func availabilityTier(missingCount: Int, mustThaw: Bool) -> Int {
+        if missingCount > 0 { return 1 + min(missingCount, 3) }
+        return mustThaw ? 1 : 0
+    }
+
+    /// What the pantry says about a recipe, whatever strategies are active: what is missing, what to thaw,
+    /// or that everything is at home.
+    static func availabilityReasons(
+        missingIds: [String],
+        toThawIds: [String],
+        ingredientsById: [String: Ingredient]
+    ) -> (pinned: [RankingReason], trailing: [RankingReason]) {
+        var pinned: [RankingReason] = []
+        if !missingIds.isEmpty {
+            let named = missingIds.compactMap { ingredientsById[$0].map(ReasonIngredient.init) }
+            pinned.append(.missingIngredients(named: named, count: missingIds.count))
+        }
+        let toThaw = toThawIds.compactMap { ingredientsById[$0].map(ReasonIngredient.init) }
+        if !toThaw.isEmpty { pinned.append(.needsThawing(toThaw)) }
+        return (pinned, missingIds.isEmpty ? [.allIngredientsAvailable] : [])
     }
 
     /// Reasons of every strategy, from the one that added most to the score to the one that added least.
     /// Ties keep the provider's order, so the result is deterministic (ADR 0009).
-    /// Exception (ADR 0011): what is missing always goes first, so the card never hides it.
+    /// Exception (ADR 0011): what is missing and what to thaw always go first, so the card never hides them,
+    /// and "everything at home" goes last, so it does not push out more useful reasons.
     static func reasons(
         from contributions: [(strategy: any RecipeScoringStrategy, value: Double)],
-        context: RecipeScoringContext
+        context: RecipeScoringContext,
+        availability: (pinned: [RankingReason], trailing: [RankingReason]) = ([], [])
     ) -> [RankingReason] {
-        contributions.enumerated()
+        let byContribution = contributions.enumerated()
             .sorted { $0.element.value != $1.element.value ? $0.element.value > $1.element.value : $0.offset < $1.offset }
             .flatMap { $0.element.strategy.reasons(for: context) }
-            .stablePartitioned(firstWhere: { if case .missingIngredients = $0 { true } else { false } })
+        return availability.pinned + byContribution + availability.trailing
     }
 
-    /// Orden total y determinista (ADR 0007):
-    /// score, después más ingredientes en casa, después nombre y, como último recurso, id.
+    /// Orden total y determinista: primero el grupo de disponibilidad (ADR 0011, salvo en modo antojo) y,
+    /// dentro de cada grupo, score, más ingredientes en casa, nombre e id (ADR 0007).
     static func rankingOrder(_ lhs: RecipeRankingResult, _ rhs: RecipeRankingResult) -> Bool {
+        rankingOrder(lhs, rhs, byTier: true)
+    }
+
+    static func rankingOrder(_ lhs: RecipeRankingResult, _ rhs: RecipeRankingResult, byTier: Bool) -> Bool {
+        if byTier, lhs.availabilityTier != rhs.availabilityTier { return lhs.availabilityTier < rhs.availabilityTier }
         if lhs.score != rhs.score { return lhs.score > rhs.score }
         if lhs.matchPercentage != rhs.matchPercentage { return lhs.matchPercentage > rhs.matchPercentage }
         let byName = lhs.recipe.name.compare(rhs.recipe.name, options: [.caseInsensitive, .diacriticInsensitive])
@@ -128,9 +171,3 @@ public struct RankRecipesUseCase: Sendable {
     }
 }
 
-private extension Array {
-    /// The elements that match first, then the rest, both keeping their order.
-    func stablePartitioned(firstWhere matches: (Element) -> Bool) -> [Element] {
-        filter(matches) + filter { !matches($0) }
-    }
-}

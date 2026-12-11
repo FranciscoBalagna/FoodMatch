@@ -56,21 +56,19 @@ struct RankingReasonTests {
         #expect(reasons.isEmpty)
     }
 
-    @Test("Availability: everything at home, missing count and what to thaw")
+    @Test("Availability: missing and thaw go first, everything at home goes last")
     func availabilityReasons() {
-        let recipe = Fixtures.recipe("r", ["spinach", "chicken", "pasta"])
-        let scorer = AvailabilityScorer(weight: 1)
-
-        #expect(scorer.reasons(for: context(recipe: recipe, activeIds: ["spinach", "chicken", "pasta"]))
-            == [.allIngredientsAvailable])
-        #expect(scorer.reasons(for: context(recipe: recipe, activeIds: ["spinach"]))
-            == [.missingIngredients(named: [ref(Fixtures.chicken), ref(Fixtures.pasta)], count: 2)])
-        #expect(scorer.reasons(for: context(recipe: recipe, activeIds: ["spinach"], availableIds: ["spinach", "chicken"]))
-            == [.needsThawing([ref(Fixtures.chicken)]), .missingIngredients(named: [ref(Fixtures.pasta)], count: 1)])
+        let byId = self.byId
+        #expect(RankRecipesUseCase.availabilityReasons(missingIds: [], toThawIds: [], ingredientsById: byId)
+            == ([], [.allIngredientsAvailable]))
+        let missing = RankRecipesUseCase.availabilityReasons(missingIds: ["chicken", "pasta"], toThawIds: [], ingredientsById: byId)
+        #expect(missing.pinned == [.missingIngredients(named: [ref(Fixtures.chicken), ref(Fixtures.pasta)], count: 2)])
+        #expect(missing.trailing.isEmpty)
+        let both = RankRecipesUseCase.availabilityReasons(missingIds: ["pasta"], toThawIds: ["chicken"], ingredientsById: byId)
+        #expect(both.pinned == [.missingIngredients(named: [ref(Fixtures.pasta)], count: 1), .needsThawing([ref(Fixtures.chicken)])])
         // An id with no catalogue entry is counted but cannot be named.
-        let orphan = Fixtures.recipe("o", ["spinach", "truffle"])
-        #expect(scorer.reasons(for: context(recipe: orphan, activeIds: ["spinach"]))
-            == [.missingIngredients(named: [], count: 1)])
+        let orphan = RankRecipesUseCase.availabilityReasons(missingIds: ["truffle"], toThawIds: [], ingredientsById: byId)
+        #expect(orphan.pinned == [.missingIngredients(named: [], count: 1)])
     }
 
     @Test("Variety uses the cooldown window and counts calendar days", arguments: [
@@ -102,11 +100,12 @@ struct RankingReasonTests {
         )
         let result = try #require(try await useCase.execute(filters: Fixtures.filters()).first)
         // availability 0.4 · urgency 0.3 · variety 0.2 · freezer 0.1
+        // "Everything at home" goes last so it does not push out the more useful reasons (ADR 0011).
         #expect(result.reasons == [
-            .allIngredientsAvailable,
             .expiresSoon(ref(Fixtures.spinach), daysLeft: 1),
             .notCookedRecently(daysAgo: nil),
-            .freezerFriendlyDish
+            .freezerFriendlyDish,
+            .allIngredientsAvailable
         ])
     }
 
@@ -133,10 +132,83 @@ struct RankingReasonTests {
         #expect(result.reasons.contains(.allIngredientsAvailable))
     }
 
-    @Test("Craving mode explains only variety and freezing, never the pantry")
+    @Test("Craving mode still says what is missing, even though the pantry does not score")
     func cravingReasons() async throws {
         let useCase = Fixtures.useCase(recipes: [Fixtures.recipe("salad", ["spinach"])], pantry: .empty)
         let result = try #require(try await useCase.execute(filters: Fixtures.filters(craving: true)).first)
-        #expect(result.reasons == [.notCookedRecently(daysAgo: nil)])
+        #expect(result.reasons == [
+            .missingIngredients(named: [ref(Fixtures.spinach)], count: 1),
+            .notCookedRecently(daysAgo: nil)
+        ])
+    }
+
+    @Test("Eating now, a frozen ingredient is something to thaw, not something missing")
+    func frozenNowIsThawNotMissing() async throws {
+        let useCase = Fixtures.useCase(
+            recipes: [Fixtures.recipe("stew", ["chicken", "rice"])],
+            pantry: Fixtures.pantry(active: ["rice"], frozen: ["chicken"])
+        )
+        let result = try #require(try await useCase.execute(filters: Fixtures.filters()).first)
+        #expect(result.reasons.first == .needsThawing([ref(Fixtures.chicken)]))
+        #expect(!result.reasons.contains { if case .missingIngredients = $0 { true } else { false } })
+        #expect(result.missingIngredientIds.isEmpty)
+        #expect(result.ingredientIdsToThaw == ["chicken"])
+        #expect(!result.isFullyAvailable)
+        #expect(result.availabilityTier == 1)
+        // It still counts as not available for the score.
+        #expect(result.matchPercentage == 0.5)
+    }
+}
+
+@Suite("Availability tiers (ADR 0011)")
+struct AvailabilityTierTests {
+    @Test("Tier by what is missing and what must be thawed first", arguments: [
+        (0, false, 0), (0, true, 1), (1, false, 2), (1, true, 2), (2, false, 3), (3, false, 4), (7, false, 4)
+    ])
+    func tiers(missing: Int, mustThaw: Bool, expected: Int) {
+        #expect(RankRecipesUseCase.availabilityTier(missingCount: missing, mustThaw: mustThaw) == expected)
+    }
+
+    @Test("A recipe you can cook now comes before a higher-scoring one that misses something")
+    func cookableFirst() async throws {
+        // "rescue" scores higher (spinach expires today, never cooked, freezer-friendly) but misses chicken.
+        // "plain" uses only durables, so it scores lower, but everything is at home.
+        let useCase = Fixtures.useCase(
+            recipes: [
+                Fixtures.recipe("rescue", ["spinach", "chicken", "eggs", "rice"], freezer: true),
+                Fixtures.recipe("plain", ["pasta", "tomato-sauce"])
+            ],
+            pantry: PantryState(items: [
+                Fixtures.item("spinach", expiresIn: 0), Fixtures.item("eggs", expiresIn: 0), Fixtures.item("rice"),
+                Fixtures.item("pasta"), Fixtures.item("tomato-sauce")
+            ]),
+            history: [MealHistoryEntry(id: "h", recipeId: "plain", selectedAt: daysAgo(2))]
+        )
+        let results = try await useCase.execute(filters: Fixtures.filters())
+        let rescue = try #require(results.first { $0.id == "rescue" })
+        let plain = try #require(results.first { $0.id == "plain" })
+        #expect(rescue.score > plain.score)
+        #expect(results.map(\.id) == ["plain", "rescue"])
+    }
+
+    @Test("Inside a tier, the score still decides")
+    func scoreInsideTier() async throws {
+        let useCase = Fixtures.useCase(
+            recipes: [Fixtures.recipe("durable", ["pasta", "chicken"]), Fixtures.recipe("urgent", ["spinach", "chicken"])],
+            pantry: PantryState(items: [Fixtures.item("pasta"), Fixtures.item("spinach", expiresIn: 0)])
+        )
+        let results = try await useCase.execute(filters: Fixtures.filters())
+        #expect(results.map(\.availabilityTier) == [2, 2])
+        #expect(results.map(\.id) == ["urgent", "durable"])
+    }
+
+    @Test("Craving mode ignores the tiers and orders by score only")
+    func cravingIgnoresTiers() async throws {
+        let useCase = Fixtures.useCase(
+            recipes: [Fixtures.recipe("missing", ["chicken"], freezer: true), Fixtures.recipe("complete", ["pasta"])],
+            pantry: Fixtures.pantry(active: ["pasta"])
+        )
+        let results = try await useCase.execute(filters: Fixtures.filters(craving: true))
+        #expect(results.map(\.id) == ["missing", "complete"])
     }
 }

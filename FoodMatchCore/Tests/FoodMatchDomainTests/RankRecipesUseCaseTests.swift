@@ -72,7 +72,7 @@ struct RankRecipesUseCaseTests {
 
     // MARK: - Timing preference
 
-    @Test("NOW only counts fridge ingredients; frozen ones are missing")
+    @Test("NOW only counts fridge ingredients; frozen ones lower the match and must be thawed")
     func nowIgnoresFrozenIngredients() async throws {
         let sut = Fixtures.useCase(
             recipes: [Fixtures.recipe("chicken-rice", ["chicken", "rice"])],
@@ -82,7 +82,9 @@ struct RankRecipesUseCaseTests {
         let results = try await sut.execute(filters: Fixtures.filters(timing: .now))
 
         #expect(results.first?.matchPercentage == 0.5)
-        #expect(results.first?.missingIngredientIds == ["chicken"])
+        #expect(results.first?.missingIngredientIds == [])
+        #expect(results.first?.ingredientIdsToThaw == ["chicken"])
+        #expect(results.first?.isFullyAvailable == false)
     }
 
     @Test("TOMORROW also counts frozen ingredients (there is time to thaw)")

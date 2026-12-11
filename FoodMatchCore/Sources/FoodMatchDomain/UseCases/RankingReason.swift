@@ -22,10 +22,10 @@ public enum RankingReason: Equatable, Sendable {
     case expiresSoon(ReasonIngredient, daysLeft: Int)
     /// A perishable fridge ingredient with no known date: better used soon.
     case usesPerishable(ReasonIngredient)
-    /// Planning for tomorrow: these ingredients are in the freezer and need thawing.
+    /// These ingredients are only in the freezer and need thawing first.
     case needsThawing([ReasonIngredient])
     case allIngredientsAvailable
-    /// Not at home (or, planning for now, only in the freezer). `count` includes ingredients with no catalogue entry,
+    /// Not at home at all (frozen ones are `needsThawing`). `count` includes ingredients with no catalogue entry,
     /// which cannot be named; `named` lists the ones that can, in recipe order.
     case missingIngredients(named: [ReasonIngredient], count: Int)
     /// `daysAgo` is `nil` if the recipe has never been cooked.
