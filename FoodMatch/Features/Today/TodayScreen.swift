@@ -2,7 +2,8 @@ import SwiftUI
 import FoodMatchDomain
 import FoodMatchPresentation
 
-/// Placeholder for the "Today" tab: a plain list of the ranking until the swipe deck exists.
+/// Placeholder for the "Today" tab: the ranking in three groups (ready, missing some, incomplete)
+/// until the swipe deck exists.
 struct TodayScreen: View {
     @Bindable var viewModel: TodayViewModel
 
@@ -42,12 +43,24 @@ struct TodayScreen: View {
                             .foregroundStyle(.secondary)
                             .listRowBackground(Color.clear)
                     }
-                    ForEach(viewModel.visibleRecipes) { result in
-                        RecipeRow(name: result.recipe.name, badges: viewModel.badges(for: result))
+                    if let sections = viewModel.sections {
+                        ForEach(sections) { group in
+                            Section(group.section.title) {
+                                rows(for: group.recipes)
+                            }
+                        }
+                    } else {
+                        rows(for: viewModel.visibleRecipes)
                     }
                 }
                 .refreshable { await viewModel.load() }
             }
+        }
+    }
+
+    private func rows(for recipes: [RecipeRankingResult]) -> some View {
+        ForEach(recipes) { result in
+            RecipeRow(name: result.recipe.name, badges: viewModel.badges(for: result))
         }
     }
 }

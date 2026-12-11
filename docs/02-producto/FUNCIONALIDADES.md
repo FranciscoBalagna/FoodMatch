@@ -18,13 +18,13 @@
 | --- | --- | --- |
 | Despensa | Ver la nevera por secciones de urgencia (Caducado, Úsalo ya, Esta semana, Más adelante, Sin fecha) y el congelador; quitar, congelar y descongelar deslizando, con menú contextual o con VoiceOver; corregir la fecha en el detalle | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
 | Añadir a la despensa | Buscar en el catálogo (50 ingredientes cargados en el primer arranque, ver [CATALOGO-INICIAL.md](CATALOGO-INICIAL.md)), añadir en un toque con la fecha estimada (los congelados van al congelador), formulario con fecha o sin fecha y crear un ingrediente que no está | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
-| Hoy | Lista provisional del ranking, a la espera del swipe. Se recalcula al volver a la pestaña y al deslizar hacia abajo | ADR 0008 |
+| Hoy | Lista provisional del ranking, a la espera del swipe, en tres secciones: «Listas para hacer» (lo tienes todo, aunque haya que descongelar algo), «Faltan algunos ingredientes» (de 1 a 3) e «Incompletas» (4 o más). En modo antojo no hay secciones. Se recalcula al volver a la pestaña y al deslizar hacia abajo | ADR 0008, ADR 0011 |
 
 ## Reglas del ranking
 
 1. **Filtro de esfuerzo:** nunca aparece una receta por encima del nivel de esfuerzo elegido, tampoco en modo antojo. «Hoy» empieza sin límite (5) hasta que haya un control para cambiarlo.
 2. **Comer ahora (`NOW`) o planificar mañana (`TOMORROW`):** ahora solo cuenta la nevera; mañana también el congelador. Lo caducado nunca cuenta como disponible.
-3. **Todas las recetas, por grupos:** no se oculta ninguna por lo que falte. Van primero las que puedes hacer ya: completas, después las que lo tienen todo pero hay que descongelar algo, luego a las que les falta 1, 2 y 3 o más. Dentro de cada grupo manda la puntuación. Al comer ahora, lo congelado sale como «Descongela pollo», no como «Falta». En modo antojo se ordena solo por puntuación ([ADR 0011](../04-decisiones/0011-mostrar-todas-las-recetas.md)).
+3. **Todas las recetas, por grupos:** no se oculta ninguna por lo que falte. Van primero las que puedes hacer ya: completas, después las que lo tienen todo pero hay que descongelar algo, luego a las que les faltan 1, 2, 3, y 4 o más. Dentro de cada grupo manda la puntuación. Al comer ahora, lo congelado sale como «Descongela pollo», no como «Falta». En modo antojo se ordena solo por puntuación ([ADR 0011](../04-decisiones/0011-mostrar-todas-las-recetas.md)).
 4. **Puntuación:** disponibilidad 40 %, urgencia 30 %, variedad 20 % y flexibilidad de congelación 10 %. La urgencia usa la fecha de caducidad más cercana de cada ingrediente de nevera: máxima si caduca hoy o mañana y nula a partir de 7 días. Sin fecha, se estima por perecedero o duradero.
 5. **Modo antojo:** ignora la despensa y puntúa solo por variedad (70 %) y congelación (30 %).
 6. **Empates:** dentro del mismo grupo y con la misma puntuación sale antes la receta con más ingredientes en casa; si siguen empatadas, por orden alfabético.

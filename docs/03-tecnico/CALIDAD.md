@@ -29,9 +29,9 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 | `PantryViewModelTests` | Despensa vacía, secciones por urgencia sin secciones vacías, etiquetas accesibles, solo se congela lo congelable, todo caducado deja solo la sección «Caducado», quitar, congelar, descongelar con fecha propuesta, corregir la fecha sin cerrar el detalle, errores y rango de fechas |
 | `AddPantryItemViewModelTests` | Catálogo agrupado y búsqueda sin tildes, añadir en un toque con fecha estimada y confirmación, los congelados al congelador, formulario completo (fecha, sin fecha, congelador), lo no congelable va a la nevera y crear un ingrediente desde la búsqueda |
 | `RankingReasonTests` | Motivos de cada estrategia (caducidad dentro de la ventana y la más cercana primero, perecederos sin fecha, qué falta y qué descongelar, variedad por días de calendario, plato congelable), orden por aportación, lo que falta y lo que hay que descongelar siempre primero, lo congelado en `NOW` como «Descongela» y lo que falta también en modo antojo |
-| `Availability tiers (ADR 0011)` | Grupos por disponibilidad (completa, hay que descongelar, falta 1, 2, 3 o más), score dentro de cada grupo y modo antojo ordenado solo por score |
+| `Availability tiers (ADR 0011)` | Grupos por disponibilidad (completa, hay que descongelar, faltan 1, 2, 3, y 4 o más), score dentro de cada grupo y modo antojo ordenado solo por score |
 | `ReasonBadgeTests` | Texto, icono y tono de cada motivo (también «Falta: nata» y «Faltan 3 ingredientes»), lista de ingredientes a descongelar y máximo de tres insignias sin repetir |
-| `TodayViewModelTests` | Carga del ranking, despensa vacía sin error y con la pista para llenarla (solo si ninguna receta usa nada de casa), descartar una receta hasta que cambian los filtros, elegir una receta (registra el historial con el reloj inyectado y navega al detalle) y error de carga |
+| `TodayViewModelTests` | Carga del ranking, tres secciones («Listas para hacer», «Faltan algunos ingredientes» de 1 a 3, «Incompletas» con 4 o más; sin secciones en modo antojo), despensa vacía sin error y con la pista para llenarla (solo si ninguna receta usa nada de casa), descartar una receta hasta que cambian los filtros, elegir una receta (registra el historial con el reloj inyectado y navega al detalle) y error de carga |
 
 ## Garantías
 

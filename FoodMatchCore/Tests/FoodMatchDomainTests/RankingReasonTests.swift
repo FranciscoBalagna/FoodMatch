@@ -163,7 +163,7 @@ struct RankingReasonTests {
 @Suite("Availability tiers (ADR 0011)")
 struct AvailabilityTierTests {
     @Test("Tier by what is missing and what must be thawed first", arguments: [
-        (0, false, 0), (0, true, 1), (1, false, 2), (1, true, 2), (2, false, 3), (3, false, 4), (7, false, 4)
+        (0, false, 0), (0, true, 1), (1, false, 2), (1, true, 2), (2, false, 3), (3, false, 4), (4, false, 5), (7, false, 5)
     ])
     func tiers(missing: Int, mustThaw: Bool, expected: Int) {
         #expect(RankRecipesUseCase.availabilityTier(missingCount: missing, mustThaw: mustThaw) == expected)

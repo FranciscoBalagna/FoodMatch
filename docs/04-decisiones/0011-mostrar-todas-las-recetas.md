@@ -12,7 +12,10 @@ Hasta ahora, fuera del modo antojo, una receta solo aparecía en «Hoy» si hab�
   1. Lo tienes todo, pero hay que descongelar algo (solo en «comer ahora»; en «planificar mañana» da tiempo).
   2. Falta 1 ingrediente.
   3. Faltan 2.
-  4. Faltan 3 o más.
+  4. Faltan 3.
+  5. Faltan 4 o más.
+
+  En pantalla, «Hoy» los agrupa en tres secciones: **Listas para hacer** (0 y 1), **Faltan algunos ingredientes** (2 a 4) e **Incompletas** (5). En modo antojo no hay secciones, porque la despensa no ordena.
 
   Dentro de cada grupo la urgencia sigue mandando: entre dos recetas a las que les falta un ingrediente, sube la que gasta lo que caduca antes. En modo antojo la despensa no ordena: solo cuenta el score.
 - **Lo congelado no «falta».** En «comer ahora», un ingrediente que solo está en el congelador sigue restando en la coincidencia (y en el score), pero se explica como `needsThawing` («Descongela pollo») y no como `missingIngredients`. `RecipeRankingResult` separa `missingIngredientIds` (no está en casa) de `ingredientIdsToThaw` (está congelado).

@@ -39,6 +39,16 @@ public final class TodayViewModel {
         (state.value ?? []).filter { !discardedIds.contains($0.id) }
     }
 
+    /// The visible recipes in their three groups, skipping empty ones. In craving mode the pantry does not order
+    /// the list (ADR 0011), so there are no groups: `nil`, and the view shows `visibleRecipes` as they come.
+    public var sections: [TodaySectionRows]? {
+        guard !filters.cravingMode else { return nil }
+        let grouped = Dictionary(grouping: visibleRecipes) { TodaySection(tier: $0.availabilityTier) }
+        return TodaySection.allCases.compactMap { section in
+            grouped[section].map { TodaySectionRows(section: section, recipes: $0) }
+        }
+    }
+
     /// True when recipes are listed but none uses anything at home: Today then suggests filling the pantry.
     /// Not shown in craving mode, which ignores the pantry on purpose.
     public var showsEmptyPantryHint: Bool {

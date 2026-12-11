@@ -44,6 +44,49 @@ struct TodayViewModelTests {
         #expect(viewModel.visibleRecipes.map(\.id) == ["salad", "pasta"])
     }
 
+    @Test("groups recipes into ready, missing some (1 to 3) and incomplete (4 or more), skipping empty groups")
+    func sections() async throws {
+        let viewModel = makeViewModel(
+            recipes: [
+                Fixtures.recipe("salad", ["spinach"]),
+                Fixtures.recipe("chicken-rice", ["chicken", "rice"]),
+                Fixtures.recipe("three-missing", ["rice", "pasta", "tomato-sauce", "eggs"]),
+                Fixtures.recipe("four-missing", ["pasta", "tomato-sauce", "eggs", "truffle"])
+            ],
+            pantry: Fixtures.pantry(active: ["spinach", "rice"], frozen: ["chicken"])
+        )
+
+        await viewModel.load()
+
+        let sections = try #require(viewModel.sections)
+        #expect(sections.map(\.section) == [.ready, .missingSome, .incomplete])
+        // Having to thaw something still counts as ready: nothing has to be bought.
+        #expect(Set(sections[0].recipes.map(\.id)) == ["salad", "chicken-rice"])
+        #expect(sections[1].recipes.map(\.id) == ["three-missing"])
+        #expect(sections[2].recipes.map(\.id) == ["four-missing"])
+        #expect(sections.map(\.section.title) == ["Listas para hacer", "Faltan algunos ingredientes", "Incompletas"])
+    }
+
+    @Test("only groups that have recipes are shown, and craving mode has no groups")
+    func sectionsSkipEmptyAndCraving() async throws {
+        let recipes = [Fixtures.recipe("salad", ["spinach"])]
+        let normal = makeViewModel(recipes: recipes, pantry: Fixtures.pantry(active: ["spinach"]))
+        await normal.load()
+        #expect(try #require(normal.sections).map(\.section) == [.ready])
+
+        let craving = makeViewModel(recipes: recipes, pantry: .empty, filters: Fixtures.filters(craving: true))
+        await craving.load()
+        #expect(craving.sections == nil)
+        #expect(craving.visibleRecipes.map(\.id) == ["salad"])
+    }
+
+    @Test("each availability tier falls in its group", arguments: [
+        (0, TodaySection.ready), (1, .ready), (2, .missingSome), (3, .missingSome), (4, .missingSome), (5, .incomplete)
+    ])
+    func sectionForTier(tier: Int, section: TodaySection) {
+        #expect(TodaySection(tier: tier) == section)
+    }
+
     @Test("an empty pantry still lists every recipe, not an error")
     func emptyPantry() async {
         let viewModel = makeViewModel(recipes: [Fixtures.recipe("salad", ["spinach"])], pantry: .empty)

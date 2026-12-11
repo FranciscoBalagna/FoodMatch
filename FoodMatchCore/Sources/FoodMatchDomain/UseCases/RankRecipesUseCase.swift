@@ -117,9 +117,9 @@ public struct RankRecipesUseCase: Sendable {
         return results.sorted { Self.rankingOrder($0, $1, byTier: byTier) }
     }
 
-    /// 0: se puede hacer ya · 1: hay que descongelar antes · 2, 3, 4: faltan 1, 2, o 3 o más ingredientes.
+    /// 0: se puede hacer ya · 1: hay que descongelar antes · 2, 3, 4: faltan 1, 2 o 3 · 5: faltan 4 o más.
     static func availabilityTier(missingCount: Int, mustThaw: Bool) -> Int {
-        if missingCount > 0 { return 1 + min(missingCount, 3) }
+        if missingCount > 0 { return 1 + min(missingCount, 4) }
         return mustThaw ? 1 : 0
     }
 
