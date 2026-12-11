@@ -9,7 +9,7 @@ El orden de las recetas combina varias señales (disponibilidad, urgencia, varie
 - Cada señal es un tipo que implementa `RecipeScoringStrategy`, tiene un peso y devuelve un valor en `0...1`.
 - `RecipeScoringStrategyProvider` decide qué estrategias y qué pesos se usan en cada modo.
 - El score final es `Σ(peso × score) / Σ(pesos)`, así que siempre queda en `0...1` aunque cambien los pesos.
-- Los filtros duros (esfuerzo, coincidencia mínima) se aplican antes de puntuar y no son estrategias.
+- Los filtros duros (esfuerzo, coincidencia mínima) se aplican antes de puntuar y no son estrategias. La coincidencia mínima se quitó en [ADR 0011](0011-mostrar-todas-las-recetas.md).
 
 ## Alternativas
 - *Una función con todas las fórmulas*: más corta hoy, pero cada señal nueva toca código probado.

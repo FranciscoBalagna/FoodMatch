@@ -66,8 +66,8 @@ struct DeleteIngredientUseCaseTests {
         let (sut, _, _) = makeSUT(recipes: recipes, pantry: PantryState(items: [Fixtures.item("spinach")]))
         try await sut.execute(ingredientId: "spinach")
 
-        // The pantry unit is gone, so the recipe falls below the minimum match.
+        // The pantry unit is gone, so the recipe is still listed but with spinach missing.
         let ranking = try await Fixtures.useCase(recipes: recipes, pantry: .empty).execute(filters: Fixtures.filters())
-        #expect(ranking.isEmpty)
+        #expect(ranking.first?.missingIngredientIds == ["spinach"])
     }
 }

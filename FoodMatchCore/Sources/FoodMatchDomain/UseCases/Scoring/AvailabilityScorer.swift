@@ -17,11 +17,14 @@ public struct AvailabilityScorer: RecipeScoringStrategy {
         let toThaw = ids
             .filter { context.availableIds.contains($0) && !context.activeIds.contains($0) }
             .compactMap { context.ingredientsById[$0].map(ReasonIngredient.init) }
-        let missingCount = ids.filter { !context.availableIds.contains($0) }.count
+        let missingIds = ids.filter { !context.availableIds.contains($0) }
+        let missingNamed = missingIds.compactMap { context.ingredientsById[$0].map(ReasonIngredient.init) }
 
         var reasons: [RankingReason] = []
         if !toThaw.isEmpty { reasons.append(.needsThawing(toThaw)) }
-        reasons.append(missingCount == 0 ? .allIngredientsAvailable : .missingIngredients(count: missingCount))
+        reasons.append(missingIds.isEmpty
+            ? .allIngredientsAvailable
+            : .missingIngredients(named: missingNamed, count: missingIds.count))
         return reasons
     }
 }

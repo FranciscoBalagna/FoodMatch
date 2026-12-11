@@ -64,9 +64,13 @@ struct RankingReasonTests {
         #expect(scorer.reasons(for: context(recipe: recipe, activeIds: ["spinach", "chicken", "pasta"]))
             == [.allIngredientsAvailable])
         #expect(scorer.reasons(for: context(recipe: recipe, activeIds: ["spinach"]))
-            == [.missingIngredients(count: 2)])
+            == [.missingIngredients(named: [ref(Fixtures.chicken), ref(Fixtures.pasta)], count: 2)])
         #expect(scorer.reasons(for: context(recipe: recipe, activeIds: ["spinach"], availableIds: ["spinach", "chicken"]))
-            == [.needsThawing([ref(Fixtures.chicken)]), .missingIngredients(count: 1)])
+            == [.needsThawing([ref(Fixtures.chicken)]), .missingIngredients(named: [ref(Fixtures.pasta)], count: 1)])
+        // An id with no catalogue entry is counted but cannot be named.
+        let orphan = Fixtures.recipe("o", ["spinach", "truffle"])
+        #expect(scorer.reasons(for: context(recipe: orphan, activeIds: ["spinach"]))
+            == [.missingIngredients(named: [], count: 1)])
     }
 
     @Test("Variety uses the cooldown window and counts calendar days", arguments: [
@@ -104,6 +108,18 @@ struct RankingReasonTests {
             .notCookedRecently(daysAgo: nil),
             .freezerFriendlyDish
         ])
+    }
+
+    @Test("What is missing goes first, even when other signals added more to the score (ADR 0011)")
+    func missingGoesFirst() async throws {
+        let useCase = Fixtures.useCase(
+            recipes: [Fixtures.recipe("salad", ["spinach", "chicken"], freezer: true)],
+            pantry: PantryState(items: [Fixtures.item("spinach", expiresIn: 1)])
+        )
+        let result = try #require(try await useCase.execute(filters: Fixtures.filters()).first)
+        // By contribution, urgency (0.3) and variety (0.2) outweigh availability (0.4 × 0.5): missing still leads.
+        #expect(result.reasons.first == .missingIngredients(named: [ref(Fixtures.chicken)], count: 1))
+        #expect(result.reasons.contains(.expiresSoon(ref(Fixtures.spinach), daysLeft: 1)))
     }
 
     @Test("Planning for tomorrow tells what to thaw")

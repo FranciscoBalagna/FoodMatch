@@ -8,7 +8,7 @@
 - Solo usan ingredientes del catálogo inicial. Si el usuario ha borrado un ingrediente antes de la carga, la receta que lo usa no se carga.
 - Tienen 3 o 4 ingredientes. No se cuentan sal, pimienta ni agua: se da por hecho que hay.
 - Son variadas a propósito, para que se vean el ranking y sus motivos: todos los niveles de esfuerzo, ingredientes que caducan en 1 o 2 días, productos congelados y platos que se pueden congelar.
-- El filtro de esfuerzo de «Hoy» empieza en 3, así que las de esfuerzo 4 y 5 no aparecen hasta que se pueda cambiar ese filtro.
+- «Hoy» las muestra todas, de cualquier esfuerzo y aunque falten ingredientes ([ADR 0011](../04-decisiones/0011-mostrar-todas-las-recetas.md)).
 
 ## Lista
 
@@ -33,5 +33,5 @@
 ## Cómo probarlo
 
 1. Añade a la despensa (nevera) pan, aguacate, huevos, pasta, bacon y queso curado.
-2. Vuelve a «Hoy»: salen la tostada y la carbonara. La tostada va primero si el aguacate caduca antes.
-3. Una receta aparece cuando tienes en la nevera al menos 3 de cada 4 ingredientes (75 %). Lo que está en el congelador no cuenta para «comer ahora».
+2. Vuelve a «Hoy»: arriba salen la tostada y la carbonara, con «Lo tienes todo». La tostada va primero si el aguacate caduca antes.
+3. Debajo salen las otras 13, cada una con lo que le falta («Falta: …» o «Faltan N ingredientes»). Lo que está en el congelador no cuenta para «comer ahora».

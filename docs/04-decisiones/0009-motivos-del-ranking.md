@@ -18,7 +18,7 @@ Restricciones:
 - Nuevo `enum RankingReason: Equatable, Sendable` con motivos estructurados, sin texto:
   - `expiresSoon(_ ingredient: ReasonIngredient, daysLeft:)`: un ingrediente de la nevera caduca en los próximos días.
   - `usesPerishable(_ ingredient: ReasonIngredient)`: un ingrediente perecedero sin fecha conocida.
-  - `allIngredientsAvailable` / `missingIngredients(count:)`.
+  - `allIngredientsAvailable` / `missingIngredients(count:)` (cambiado en [ADR 0011](0011-mostrar-todas-las-recetas.md): ahora nombra lo que falta y va siempre primero).
   - `needsThawing([ReasonIngredient])`: en modo `TOMORROW`, la receta usa algo del congelador.
   - `notCookedRecently(daysAgo:)` (`nil` si nunca se ha cocinado) / `cookedRecently(daysAgo:)`.
   - `freezerFriendlyDish`: el plato se puede congelar.

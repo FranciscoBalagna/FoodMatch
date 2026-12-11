@@ -44,9 +44,14 @@ public struct ReasonBadge: Equatable, Hashable, Sendable, Identifiable {
             self.init(text: "Descongela \(Self.list(ingredients.map(\.name)))", systemImage: "snowflake", tone: .warning)
         case .allIngredientsAvailable:
             self.init(text: "Lo tienes todo", systemImage: "checkmark.circle", tone: .positive)
-        case let .missingIngredients(count):
-            self.init(text: count == 1 ? "Te falta 1 ingrediente" : "Te faltan \(count) ingredientes",
-                      systemImage: "cart", tone: .neutral)
+        case let .missingIngredients(named, count):
+            // Name them while the list stays short; beyond two, a count reads better on a card.
+            let text = if named.count == count, count <= 2 {
+                "\(count == 1 ? "Falta" : "Faltan"): \(Self.list(named.map(\.name)))"
+            } else {
+                count == 1 ? "Falta 1 ingrediente" : "Faltan \(count) ingredientes"
+            }
+            self.init(text: text, systemImage: "cart", tone: .warning)
         case .notCookedRecently(nil):
             self.init(text: "Nunca la has hecho", systemImage: "sparkles", tone: .positive)
         case let .notCookedRecently(daysAgo?):

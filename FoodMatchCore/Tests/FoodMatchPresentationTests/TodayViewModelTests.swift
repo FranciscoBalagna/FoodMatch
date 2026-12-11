@@ -44,14 +44,14 @@ struct TodayViewModelTests {
         #expect(viewModel.visibleRecipes.map(\.id) == ["salad", "pasta"])
     }
 
-    @Test("an empty pantry loads an empty deck, not an error")
+    @Test("an empty pantry still lists every recipe, not an error")
     func emptyPantry() async {
         let viewModel = makeViewModel(recipes: [Fixtures.recipe("salad", ["spinach"])], pantry: .empty)
 
         await viewModel.load()
 
-        #expect(viewModel.state.value?.isEmpty == true)
-        #expect(viewModel.visibleRecipes.isEmpty)
+        #expect(viewModel.visibleRecipes.map(\.recipe.id) == ["salad"])
+        #expect(viewModel.visibleRecipes.first?.isFullyAvailable == false)
     }
 
     @Test("discarding hides the recipe until the filters change")

@@ -24,7 +24,8 @@ public final class TodayViewModel {
     public init(
         rankRecipes: RankRecipesUseCase,
         recordMealSelection: RecordMealSelectionUseCase,
-        filters: UserFilters = UserFilters(lazinessLevel: 3, timingPreference: .now, cravingMode: false),
+        // No effort limit until Today has a filter control: every recipe is ranked and shown (ADR 0011).
+        filters: UserFilters = UserFilters(lazinessLevel: 5, timingPreference: .now, cravingMode: false),
         now: @escaping @Sendable () -> Date
     ) {
         self.rankRecipes = rankRecipes

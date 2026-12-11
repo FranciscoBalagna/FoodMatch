@@ -6,8 +6,6 @@ public struct RankRecipesUseCase: Sendable {
     private let pantryRepository: any PantryRepository
     private let mealHistoryRepository: any MealHistoryRepository
     private let strategyProvider: any RecipeScoringStrategyProvider
-    /// Sin cravingMode, no mostramos recetas por debajo de este % de coincidencia con la despensa.
-    private let minimumMatchPercentageWhenNotCraving: Double
     /// Ventana de historial a considerar para el cálculo de variedad.
     private let historyLookbackDays: Double
     /// Reloj inyectable: el dominio nunca lee `Date.now` directamente, así los tests son deterministas.
@@ -21,7 +19,6 @@ public struct RankRecipesUseCase: Sendable {
         pantryRepository: any PantryRepository,
         mealHistoryRepository: any MealHistoryRepository,
         strategyProvider: any RecipeScoringStrategyProvider = DefaultRecipeScoringStrategyProvider(),
-        minimumMatchPercentageWhenNotCraving: Double = 0.75,
         historyLookbackDays: Double = 30,
         now: @escaping @Sendable () -> Date = { .now },
         calendar: Calendar = .current
@@ -31,7 +28,6 @@ public struct RankRecipesUseCase: Sendable {
         self.pantryRepository = pantryRepository
         self.mealHistoryRepository = mealHistoryRepository
         self.strategyProvider = strategyProvider
-        self.minimumMatchPercentageWhenNotCraving = minimumMatchPercentageWhenNotCraving
         self.historyLookbackDays = historyLookbackDays
         self.now = now
         self.calendar = calendar
@@ -77,10 +73,7 @@ public struct RankRecipesUseCase: Sendable {
             let missingIds = recipe.ingredientIds.filter { !availableSet.contains($0) }
             let matchPercentage = Double(recipe.ingredientIds.count - missingIds.count) / Double(recipe.ingredientIds.count)
 
-            // Sin modo antojo, exigimos un mínimo real de coincidencia con la despensa.
-            if !filters.cravingMode && matchPercentage < minimumMatchPercentageWhenNotCraving {
-                return nil
-            }
+            // No hay mínimo de coincidencia: se muestran todas las recetas y la disponibilidad solo las ordena (ADR 0011).
 
             let context = RecipeScoringContext(
                 recipe: recipe,
@@ -113,6 +106,7 @@ public struct RankRecipesUseCase: Sendable {
 
     /// Reasons of every strategy, from the one that added most to the score to the one that added least.
     /// Ties keep the provider's order, so the result is deterministic (ADR 0009).
+    /// Exception (ADR 0011): what is missing always goes first, so the card never hides it.
     static func reasons(
         from contributions: [(strategy: any RecipeScoringStrategy, value: Double)],
         context: RecipeScoringContext
@@ -120,6 +114,7 @@ public struct RankRecipesUseCase: Sendable {
         contributions.enumerated()
             .sorted { $0.element.value != $1.element.value ? $0.element.value > $1.element.value : $0.offset < $1.offset }
             .flatMap { $0.element.strategy.reasons(for: context) }
+            .stablePartitioned(firstWhere: { if case .missingIngredients = $0 { true } else { false } })
     }
 
     /// Orden total y determinista (ADR 0007):
@@ -130,5 +125,12 @@ public struct RankRecipesUseCase: Sendable {
         let byName = lhs.recipe.name.compare(rhs.recipe.name, options: [.caseInsensitive, .diacriticInsensitive])
         if byName != .orderedSame { return byName == .orderedAscending }
         return lhs.recipe.id < rhs.recipe.id
+    }
+}
+
+private extension Array {
+    /// The elements that match first, then the rest, both keeping their order.
+    func stablePartitioned(firstWhere matches: (Element) -> Bool) -> [Element] {
+        filter(matches) + filter { !matches($0) }
     }
 }

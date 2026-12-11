@@ -26,8 +26,6 @@ struct SeedStarterRecipesUseCaseTests {
         #expect(Set(recipes.map(\.id)).count == 15)
         #expect(recipes.allSatisfy { recipe in recipe.ingredientIds.allSatisfy { catalog[$0] != nil } })
         #expect(recipes.allSatisfy { (3...4).contains($0.ingredientIds.count) })
-        // Today's default filter is effort ≤ 3: most of them must show up there.
-        #expect(recipes.filter { $0.lazinessLevel <= 3 }.count >= 10)
         #expect(Set(recipes.map(\.lazinessLevel)) == Set(1...5))
         // Variety for the ranking and its badges: frozen products, very perishable ones and freezable dishes.
         let usesFrozen = recipes.filter { recipe in
@@ -95,10 +93,20 @@ struct SeedStarterRecipesUseCaseTests {
         ])
         let rank = Fixtures.useCase(recipes: StarterRecipes.recipes, pantry: pantry, ingredients: StarterCatalog.ingredients)
 
-        let results = try await rank.execute(filters: Fixtures.filters(laziness: 3))
+        let results = try await rank.execute(filters: Fixtures.filters())
 
-        #expect(results.map(\.recipe.id) == ["starter_avocado_toast", "starter_carbonara"])
+        // All 15 are ranked: the two complete ones first, then the rest, each saying what is missing.
+        #expect(results.count == 15)
+        #expect(results.prefix(2).map(\.recipe.id) == ["starter_avocado_toast", "starter_carbonara"])
         let toast = try #require(results.first)
         #expect(toast.reasons.contains { if case .expiresSoon = $0 { true } else { false } })
+        for result in results.dropFirst(2) {
+            #expect(!result.isFullyAvailable)
+            guard case .missingIngredients(_, let count)? = result.reasons.first else {
+                Issue.record("\(result.recipe.id) does not lead with what is missing")
+                continue
+            }
+            #expect(count == result.missingIngredientIds.count)
+        }
     }
 }

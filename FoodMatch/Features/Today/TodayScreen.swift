@@ -30,9 +30,9 @@ struct TodayScreen: View {
         case .loaded:
             if viewModel.visibleRecipes.isEmpty {
                 ContentUnavailableView(
-                    "Nada que proponer",
+                    "Todavía no hay recetas",
                     systemImage: "fork.knife",
-                    description: Text("Añade lo que tienes en la nevera para ver recetas.")
+                    description: Text("Cuando añadas recetas, aquí verás cuáles te convienen hoy.")
                 )
             } else {
                 List(viewModel.visibleRecipes) { result in

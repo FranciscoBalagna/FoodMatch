@@ -22,13 +22,13 @@
 
 ## Reglas del ranking
 
-1. **Filtro de esfuerzo:** nunca aparece una receta por encima del nivel de esfuerzo elegido, tampoco en modo antojo.
+1. **Filtro de esfuerzo:** nunca aparece una receta por encima del nivel de esfuerzo elegido, tampoco en modo antojo. «Hoy» empieza sin límite (5) hasta que haya un control para cambiarlo.
 2. **Comer ahora (`NOW`) o planificar mañana (`TOMORROW`):** ahora solo cuenta la nevera; mañana también el congelador. Lo caducado nunca cuenta como disponible.
-3. **Coincidencia mínima:** fuera del modo antojo, se ocultan las recetas con menos del 75 % de ingredientes disponibles.
+3. **Todas las recetas:** no se oculta ninguna por lo que falte. Las que tienes completas suben y las demás dicen qué les falta («Falta: nata», «Faltan 3 ingredientes») ([ADR 0011](../04-decisiones/0011-mostrar-todas-las-recetas.md)).
 4. **Puntuación:** disponibilidad 40 %, urgencia 30 %, variedad 20 % y flexibilidad de congelación 10 %. La urgencia usa la fecha de caducidad más cercana de cada ingrediente de nevera: máxima si caduca hoy o mañana y nula a partir de 7 días. Sin fecha, se estima por perecedero o duradero.
 5. **Modo antojo:** ignora la despensa y puntúa solo por variedad (70 %) y congelación (30 %).
 6. **Empates:** con la misma puntuación sale antes la receta con más ingredientes en casa; si siguen empatadas, por orden alfabético.
-7. **Motivos:** cada receta explica por qué sale en su posición (caduca pronto, lo tienes todo, hay que descongelar, hace tiempo que no la haces…), ordenados por lo que más aportó al score (ADR 0009).
+7. **Motivos:** cada receta explica por qué sale en su posición (caduca pronto, lo tienes todo, hay que descongelar, hace tiempo que no la haces…), ordenados por lo que más aportó al score (ADR 0009). Lo que falta va siempre primero (ADR 0011).
 
 ## Próximas fases
 

@@ -14,6 +14,7 @@ Cada decisión importante se documenta en un fichero corto con **contexto**, **d
 | [0008](0008-capa-de-presentacion.md) | Capa de presentación: ViewModels en un módulo propio, inyección desde el composition root y navegación por pestañas | Presentación | Aceptada |
 | [0009](0009-motivos-del-ranking.md) | Motivos del ranking: cada estrategia explica su puntuación | Dominio y presentación | Aceptada |
 | [0010](0010-archivar-ingredientes-en-uso.md) | Borrar ingredientes sin dejar ids huérfanos: archivar si una receta los usa | Dominio y datos | Aceptada |
+| [0011](0011-mostrar-todas-las-recetas.md) | Mostrar todas las recetas: lo que falta ordena, no oculta | Dominio y presentación | Aceptada |
 
 ## Plantilla
 

@@ -25,7 +25,9 @@ public enum RankingReason: Equatable, Sendable {
     /// Planning for tomorrow: these ingredients are in the freezer and need thawing.
     case needsThawing([ReasonIngredient])
     case allIngredientsAvailable
-    case missingIngredients(count: Int)
+    /// Not at home (or, planning for now, only in the freezer). `count` includes ingredients with no catalogue entry,
+    /// which cannot be named; `named` lists the ones that can, in recipe order.
+    case missingIngredients(named: [ReasonIngredient], count: Int)
     /// `daysAgo` is `nil` if the recipe has never been cooked.
     case notCookedRecently(daysAgo: Int?)
     case cookedRecently(daysAgo: Int)
