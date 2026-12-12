@@ -40,15 +40,6 @@ struct RecipeDeckView: View {
 
     private func stack(top card: RecipeCard) -> some View {
         ZStack {
-            // The next cards peek out behind, so it reads as a deck.
-            ForEach(Array(viewModel.upcomingCards().enumerated().reversed()), id: \.element.id) { index, next in
-                RecipeCardView(card: next)
-                    .scaleEffect(1 - CGFloat(index + 1) * 0.04, anchor: .bottom)
-                    .offset(y: CGFloat(index + 1) * 12)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-
             RecipeCardView(card: card)
                 .overlay(alignment: .top) { stamp }
                 .offset(x: offset.width, y: reduceMotion ? 0 : offset.height * 0.2)
@@ -66,6 +57,26 @@ struct RecipeDeckView: View {
                 }
                 .id(card.id)
         }
+        // Blank cards peek out behind, so it reads as a deck without showing their text.
+        // As a background they take the top card's size; the offset of a drag does not change it.
+        .background { peekingCards(count: viewModel.upcomingCards().count) }
+        .padding(.bottom, CGFloat(viewModel.upcomingCards().count) * 12 + 8)
+    }
+
+    private func peekingCards(count: Int) -> some View {
+        ZStack {
+            ForEach((1...max(count, 1)).reversed(), id: \.self) { depth in
+                RoundedRectangle(cornerRadius: 24)
+                    .fill(.background)
+                    .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(.quaternary))
+                    .shadow(color: .black.opacity(0.06), radius: 8, y: 2)
+                    .scaleEffect(1 - CGFloat(depth) * 0.04, anchor: .bottom)
+                    .offset(y: CGFloat(depth) * 12)
+            }
+        }
+        .opacity(count > 0 ? 1 : 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// «¡ESTA!» or «HOY NO», more visible the further the card goes.

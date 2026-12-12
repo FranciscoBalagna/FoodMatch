@@ -2,7 +2,7 @@ import SwiftUI
 import FoodMatchPresentation
 
 /// One recipe card of the Today deck. Reads top to bottom: name, main reason, details, ingredients,
-/// other reasons (JERARQUIA-TEXTO.md, ADR 0012). No fake photos: a soft header with a symbol until there are images.
+/// other reasons. Reasons about availability are left out: the ingredient groups already say it (JERARQUIA-TEXTO.md, ADR 0012). No fake photos: a soft header with a symbol until there are images.
 struct RecipeCardView: View {
     let card: RecipeCard
 
@@ -15,7 +15,7 @@ struct RecipeCardView: View {
                     .font(.title2)
                     .bold()
                     .lineLimit(2)
-                if let main = card.mainBadge {
+                if let main = card.cardMainBadge {
                     ReasonBadgeView(badge: main)
                 }
                 Text(card.detailsLine)
@@ -35,8 +35,8 @@ struct RecipeCardView: View {
                 }
             }
 
-            if !card.otherBadges.isEmpty {
-                Text(card.otherBadges.map(\.text).joined(separator: " · "))
+            if !card.cardOtherBadges.isEmpty {
+                Text(card.cardOtherBadges.map(\.text).joined(separator: " · "))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

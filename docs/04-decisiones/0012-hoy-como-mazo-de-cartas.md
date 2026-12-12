@@ -6,7 +6,7 @@
 «Hoy» era una lista con secciones ([ADR 0011](0011-mostrar-todas-las-recetas.md)). Para «¿qué como hoy?», una lista larga obliga a comparar muchas recetas a la vez. El usuario quiere decidir como en las apps de citas: ver una receta, decir sí o no y pasar a la siguiente. [ADR 0008](0008-capa-de-presentacion.md) ya preveía un swipe sobre `RecipeRankingResult`, y `TodayViewModel` ya sabía descartar y elegir.
 
 ## Decisión
-- **Una carta cada vez**, en el orden del ranking: lo que se puede cocinar ya sale primero. La siguiente carta asoma detrás y un contador discreto («3 de 15») dice cuánto queda.
+- **Una carta cada vez**, en el orden del ranking: lo que se puede cocinar ya sale primero. Las siguientes cartas asoman detrás, en blanco para que no se mezcle su texto, y un contador discreto («3 de 15») dice cuánto queda.
 - **Izquierda = «Hoy no».** Solo descarta para hoy, en esta sesión. No se guarda en el historial ni toca la variedad, así que la receta vuelve otro día o al cambiar los filtros.
 - **Derecha = «¡Esta!».** Registra la elección en el historial, que alimenta la variedad, y abre la receta. Lo eligió el usuario frente a la alternativa de guardarla en una lista corta.
 - **Nunca solo con el gesto:** botones «Hoy no» (✕), «Deshacer» y «¡Esta!» (✓) siempre visibles. Para VoiceOver, la carta es un solo elemento con las acciones «Elegir», «Hoy no» y «Deshacer». Con «Reducir movimiento» no hay rotación ni animación de vuelo.
@@ -15,7 +15,7 @@
 - **Fin del mazo:** «Ya las has visto todas», con «Ver como lista» (botón principal) y «Empezar de nuevo».
 - **La carta (`RecipeCard`)** se construye en Presentation a partir del resultado del ranking. Muestra, de arriba abajo:
   1. El nombre.
-  2. El motivo principal.
+  2. El motivo principal que no repita los grupos de ingredientes (por ejemplo, «Gasta pronto» o «Nunca la has hecho»). «Faltan…», «Descongela…» y «Lo tienes todo» no salen en la carta porque los grupos ya lo dicen.
   3. «Esfuerzo n de 5 · Se puede congelar».
   4. Los ingredientes agrupados en «Tienes», «Descongela» y «Te falta».
   5. El resto de motivos en una línea.
@@ -30,4 +30,4 @@
 ## Consecuencias
 - Decidir qué cocinar es un gesto por receta.
 - Lo descartado no se guarda: al cerrar la app, el mazo vuelve a empezar. Si molesta, se podrá recordar el descarte «hasta mañana».
-- La pantalla de la receta enseña de momento los ingredientes y los motivos. Los pasos y las fotos llegarán con la pantalla de recetas.
+- La pantalla de la receta enseña de momento los ingredientes y los motivos. Los pasos y las fotos llegarán con la pantalla de recetas. El nombre va dentro de la pantalla, no en la barra, para que uno largo ocupe dos líneas en vez de cortarse.

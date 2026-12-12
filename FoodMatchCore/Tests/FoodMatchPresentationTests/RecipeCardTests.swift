@@ -29,6 +29,10 @@ struct RecipeCardTests {
         // What is missing leads; "Se puede congelar" is not repeated among the other reasons.
         #expect(card.mainBadge?.text == "Falta: spinach")
         #expect(!card.otherBadges.map(\.text).contains("Se puede congelar"))
+        // The deck card already lists them in groups, so it does not repeat «Falta» or «Descongela».
+        let cardTexts = ([card.cardMainBadge].compactMap { $0 } + card.cardOtherBadges).map(\.text)
+        #expect(!cardTexts.contains { $0.hasPrefix("Falta") || $0.hasPrefix("Descongela") || $0 == "Se puede congelar" })
+        #expect(card.cardMainBadge?.text == "Nunca la has hecho")
     }
 
     @Test("A complete recipe says so and has nothing missing")
@@ -40,6 +44,8 @@ struct RecipeCardTests {
         #expect(card.detailsLine == "Esfuerzo 1 de 5")
         #expect(card.section == .ready)
         #expect(card.accessibilityLabel.hasPrefix("salad, "))
+        #expect(card.cardMainBadge?.text == "Gasta pronto: spinach")
+        #expect(!([card.cardMainBadge].compactMap { $0 } + card.cardOtherBadges).map(\.text).contains("Lo tienes todo"))
     }
 
     @Test("Long ingredient lists are cut after five names", arguments: [

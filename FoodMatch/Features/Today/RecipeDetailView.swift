@@ -8,6 +8,11 @@ struct RecipeDetailView: View {
     var body: some View {
         List {
             Section {
+                // The name goes here, not in the navigation bar, so a long one wraps instead of being cut.
+                Text(card.name)
+                    .font(.title2)
+                    .bold()
+                    .accessibilityAddTraits(.isHeader)
                 if let main = card.mainBadge {
                     ReasonBadgeView(badge: main)
                 }
@@ -42,7 +47,7 @@ struct RecipeDetailView: View {
                 }
             }
         }
-        .navigationTitle(card.name)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func symbol(for status: RecipeCard.IngredientStatus) -> String {

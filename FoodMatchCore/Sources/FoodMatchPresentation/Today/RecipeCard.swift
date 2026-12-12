@@ -24,6 +24,11 @@ public struct RecipeCard: Identifiable, Equatable, Sendable {
     public let mainBadge: ReasonBadge?
     /// The rest, read after: one quiet line.
     public let otherBadges: [ReasonBadge]
+    /// For the deck card, which already lists what you have, what to thaw and what is missing:
+    /// the first reason that is not about that (expiry, last time cooked), if any.
+    public let cardMainBadge: ReasonBadge?
+    /// The rest of those reasons for the card, one quiet line.
+    public let cardOtherBadges: [ReasonBadge]
     public let ingredients: [IngredientLine]
     /// «Tienes 3 de 4 ingredientes».
     public let pantrySummary: String
@@ -46,6 +51,14 @@ public struct RecipeCard: Identifiable, Equatable, Sendable {
         // «Se puede congelar» already goes in the details line.
         let freezable = ReasonBadge(.freezerFriendlyDish)
         otherBadges = badges.dropFirst().filter { $0 != freezable }
+
+        // The card's ingredient groups already say what is missing, what to thaw and that you have it all.
+        let availability = Set(result.reasons.filter(\.isAboutAvailability).map(ReasonBadge.init))
+        let cardBadges = ReasonBadge.badges(for: result, limit: .max)
+            .filter { !availability.contains($0) && $0 != freezable }
+            .prefix(3)
+        cardMainBadge = cardBadges.first
+        cardOtherBadges = Array(cardBadges.dropFirst())
 
         let missing = Set(result.missingIngredientIds)
         let toThaw = Set(result.ingredientIdsToThaw)
@@ -82,5 +95,15 @@ public struct RecipeCard: Identifiable, Equatable, Sendable {
         if rest > 0 { return shown.joined(separator: ", ") + " y \(rest) más" }
         if shown.count == 1 { return shown[0] }
         return shown.dropLast().joined(separator: ", ") + " y " + shown.last!
+    }
+}
+
+private extension RankingReason {
+    /// Reasons that only repeat what the ingredient groups show.
+    var isAboutAvailability: Bool {
+        switch self {
+        case .missingIngredients, .needsThawing, .allIngredientsAvailable: true
+        default: false
+        }
     }
 }
