@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | Despensa | Ver la nevera por secciones de urgencia (Caducado, Úsalo ya, Esta semana, Más adelante, Sin fecha) y el congelador; quitar, congelar y descongelar deslizando, con menú contextual o con VoiceOver; corregir la fecha en el detalle | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
 | Añadir a la despensa | Buscar en el catálogo (50 ingredientes cargados en el primer arranque, ver [CATALOGO-INICIAL.md](CATALOGO-INICIAL.md)), añadir en un toque con la fecha estimada (los congelados van al congelador), formulario con fecha o sin fecha y crear un ingrediente que no está | [FLUJO-DESPENSA.md](FLUJO-DESPENSA.md) |
-| Hoy | Lista provisional del ranking, a la espera del swipe, en tres secciones: «Listas para hacer» (lo tienes todo, aunque haya que descongelar algo), «Faltan algunos ingredientes» (de 1 a 3) e «Incompletas» (4 o más). En modo antojo no hay secciones. Se recalcula al volver a la pestaña y al deslizar hacia abajo | ADR 0008, ADR 0011 |
+| Hoy | Un mazo de cartas, una receta cada vez en el orden del ranking: a la derecha (o ✓) «¡Esta!» la elige y la abre; a la izquierda (o ✕) «Hoy no» la pasa solo por hoy; se puede deshacer. Un selector Cartas/Lista cambia a la lista completa en tres secciones: «Listas para hacer» (lo tienes todo, aunque haya que descongelar algo), «Faltan algunos ingredientes» (de 1 a 3) e «Incompletas» (4 o más). En modo antojo no hay secciones. Se recalcula al volver a la pestaña y al deslizar hacia abajo en la lista | ADR 0008, ADR 0011, ADR 0012 |
 
 ## Reglas del ranking
 

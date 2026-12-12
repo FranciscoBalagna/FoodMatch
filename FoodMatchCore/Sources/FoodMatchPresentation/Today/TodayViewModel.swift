@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import FoodMatchDomain
 
-/// "Today" tab: ranked recipes the user swipes through.
+/// "Today" tab: ranked recipes the user swipes through one card at a time, or sees as a list (ADR 0012).
 @Observable
 @MainActor
 public final class TodayViewModel {
@@ -11,9 +11,13 @@ public final class TodayViewModel {
     /// Error from the last user action (choose a recipe). Loading errors go to `state`.
     public private(set) var actionError: String?
     public var path: [TodayRoute] = []
+    /// Cards (default) or the grouped list.
+    public var displayMode: TodayDisplayMode = .cards
 
     /// Recipes discarded with a swipe in this session. Cleared when the filters change.
     private var discardedIds: Set<String> = []
+    /// Discards in order, so the last one can be undone.
+    private var discardHistory: [String] = []
     /// Guards against an older, slower load overwriting a newer one.
     private var loadGeneration = 0
 
@@ -39,20 +43,55 @@ public final class TodayViewModel {
         (state.value ?? []).filter { !discardedIds.contains($0.id) }
     }
 
-    /// The visible recipes in their three groups, skipping empty ones. In craving mode the pantry does not order
-    /// the list (ADR 0011), so there are no groups: `nil`, and the view shows `visibleRecipes` as they come.
+    /// Every loaded recipe, discarded or not: the list is the full overview, discards only thin the deck.
+    public var allRecipes: [RecipeRankingResult] { state.value ?? [] }
+
+    /// All recipes in their three groups, skipping empty ones. In craving mode the pantry does not order
+    /// the list (ADR 0011), so there are no groups: `nil`, and the view shows `allRecipes` as they come.
     public var sections: [TodaySectionRows]? {
         guard !filters.cravingMode else { return nil }
-        let grouped = Dictionary(grouping: visibleRecipes) { TodaySection(tier: $0.availabilityTier) }
+        let grouped = Dictionary(grouping: allRecipes) { TodaySection(tier: $0.availabilityTier) }
         return TodaySection.allCases.compactMap { section in
             grouped[section].map { TodaySectionRows(section: section, recipes: $0) }
         }
     }
 
+    /// The card on top of the deck: the best-ranked recipe not discarded yet.
+    public var currentCard: RecipeCard? {
+        visibleRecipes.first.map(RecipeCard.init(result:))
+    }
+
+    /// The cards right under the top one, for the stacked look. At most `count`.
+    public func upcomingCards(count: Int = 2) -> [RecipeCard] {
+        visibleRecipes.dropFirst().prefix(max(count, 0)).map(RecipeCard.init(result:))
+    }
+
+    /// Cards left in the deck, the top one included.
+    public var remainingCount: Int { visibleRecipes.count }
+
+    /// «3 de 15»: position of the top card in the whole deck. `nil` when there is no card.
+    public var deckPosition: String? {
+        let total = allRecipes.count
+        guard total > 0, remainingCount > 0 else { return nil }
+        return "\(total - remainingCount + 1) de \(total)"
+    }
+
+    /// The deck ran out because everything was discarded (not because there are no recipes).
+    public var isDeckFinished: Bool {
+        visibleRecipes.isEmpty && !allRecipes.isEmpty
+    }
+
+    public var canUndo: Bool { !discardHistory.isEmpty }
+
+    /// The card of a loaded recipe, discarded or not (the recipe screen opens it after choosing).
+    public func card(recipeId: String) -> RecipeCard? {
+        allRecipes.first { $0.id == recipeId }.map(RecipeCard.init(result:))
+    }
+
     /// True when recipes are listed but none uses anything at home: Today then suggests filling the pantry.
     /// Not shown in craving mode, which ignores the pantry on purpose.
     public var showsEmptyPantryHint: Bool {
-        !filters.cravingMode && !visibleRecipes.isEmpty && visibleRecipes.allSatisfy { $0.matchPercentage == 0 }
+        !filters.cravingMode && !allRecipes.isEmpty && allRecipes.allSatisfy { $0.matchPercentage == 0 }
     }
 
     /// Up to three reasons to show on the recipe card (ADR 0009).
@@ -78,12 +117,42 @@ public final class TodayViewModel {
         guard newFilters != filters else { return }
         filters = newFilters
         discardedIds = []
+        discardHistory = []
         await load()
     }
 
-    /// Swipe left: hide the recipe for the rest of the session.
+    /// Swipe left: hide the recipe for the rest of the session. «Hoy no» is only for today: it is not
+    /// recorded in the history and does not touch variety, so the recipe comes back tomorrow (ADR 0012).
     public func discard(_ result: RecipeRankingResult) {
-        discardedIds.insert(result.id)
+        discard(recipeId: result.id)
+    }
+
+    /// Swipe left on the card with this id ("Hoy no").
+    public func discard(recipeId: String) {
+        guard discardedIds.insert(recipeId).inserted else { return }
+        discardHistory.append(recipeId)
+    }
+
+    /// Brings back the last discarded card on top of the deck.
+    public func undoDiscard() {
+        guard let last = discardHistory.popLast() else { return }
+        discardedIds.remove(last)
+    }
+
+    /// Shuffles nothing: puts every discarded card back, in ranking order.
+    public func restartDeck() {
+        discardedIds = []
+        discardHistory = []
+    }
+
+    public func dismissActionError() {
+        actionError = nil
+    }
+
+    /// Swipe right on the card with this id ("¡Esta!"), or tap it in the list.
+    public func choose(recipeId: String) async {
+        guard let result = allRecipes.first(where: { $0.id == recipeId }) else { return }
+        await choose(result)
     }
 
     /// Swipe right: record the choice (feeds the variety signal) and open the recipe.
@@ -96,4 +165,10 @@ public final class TodayViewModel {
             actionError = "No se ha podido guardar tu elección."
         }
     }
+}
+
+/// How the Today tab shows the ranking.
+public enum TodayDisplayMode: String, CaseIterable, Hashable, Sendable {
+    case cards
+    case list
 }

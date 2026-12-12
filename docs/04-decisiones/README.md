@@ -15,6 +15,7 @@ Cada decisión importante se documenta en un fichero corto con **contexto**, **d
 | [0009](0009-motivos-del-ranking.md) | Motivos del ranking: cada estrategia explica su puntuación | Dominio y presentación | Aceptada |
 | [0010](0010-archivar-ingredientes-en-uso.md) | Borrar ingredientes sin dejar ids huérfanos: archivar si una receta los usa | Dominio y datos | Aceptada |
 | [0011](0011-mostrar-todas-las-recetas.md) | Mostrar todas las recetas: lo que falta ordena, no oculta | Dominio y presentación | Aceptada |
+| [0012](0012-hoy-como-mazo-de-cartas.md) | «Hoy» como mazo de cartas: elegir la receta deslizando | Presentación | Aceptada |
 
 ## Plantilla
 

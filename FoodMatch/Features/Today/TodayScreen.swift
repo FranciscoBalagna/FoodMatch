@@ -2,8 +2,7 @@ import SwiftUI
 import FoodMatchDomain
 import FoodMatchPresentation
 
-/// Placeholder for the "Today" tab: the ranking in three groups (ready, missing some, incomplete)
-/// until the swipe deck exists.
+/// "Today" tab: one recipe card at a time to swipe (default), or the whole ranking as a grouped list (ADR 0012).
 struct TodayScreen: View {
     @Bindable var viewModel: TodayViewModel
 
@@ -11,14 +10,34 @@ struct TodayScreen: View {
         NavigationStack(path: $viewModel.path) {
             content
                 .navigationTitle("Hoy")
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Picker("Vista", selection: $viewModel.displayMode) {
+                            Label("Cartas", systemImage: "rectangle.stack").tag(TodayDisplayMode.cards)
+                            Label("Lista", systemImage: "list.bullet").tag(TodayDisplayMode.list)
+                        }
+                        .pickerStyle(.segmented)
+                        .labelStyle(.iconOnly)
+                    }
+                }
                 .navigationDestination(for: TodayRoute.self) { route in
                     switch route {
                     case let .recipeDetail(recipeId):
-                        Text(recipeId) // Recipe detail comes in a later step.
+                        if let card = viewModel.card(recipeId: recipeId) {
+                            RecipeDetailView(card: card)
+                        } else {
+                            ContentUnavailableView("Esta receta ya no está", systemImage: "questionmark.circle")
+                        }
                     }
                 }
         }
         .task { await viewModel.load() }
+        .alert(
+            "Algo ha fallado",
+            isPresented: Binding(get: { viewModel.actionError != nil }, set: { if !$0 { viewModel.dismissActionError() } }),
+            actions: { Button("Aceptar", role: .cancel) {} },
+            message: { Text(viewModel.actionError ?? "") }
+        )
     }
 
     @ViewBuilder
@@ -29,38 +48,53 @@ struct TodayScreen: View {
         case let .failed(message):
             ContentUnavailableView("Algo ha fallado", systemImage: "exclamationmark.triangle", description: Text(message))
         case .loaded:
-            if viewModel.visibleRecipes.isEmpty {
+            if viewModel.allRecipes.isEmpty {
                 ContentUnavailableView(
                     "Todavía no hay recetas",
                     systemImage: "fork.knife",
                     description: Text("Pronto podrás añadir las tuyas.")
                 )
             } else {
-                List {
-                    if viewModel.showsEmptyPantryHint {
-                        Text("Añade lo que tienes en la Despensa para ver primero lo que puedes cocinar ya.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .listRowBackground(Color.clear)
-                    }
-                    if let sections = viewModel.sections {
-                        ForEach(sections) { group in
-                            Section(group.section.title) {
-                                rows(for: group.recipes)
-                            }
-                        }
-                    } else {
-                        rows(for: viewModel.visibleRecipes)
-                    }
+                switch viewModel.displayMode {
+                case .cards:
+                    RecipeDeckView(viewModel: viewModel)
+                case .list:
+                    list
                 }
-                .refreshable { await viewModel.load() }
             }
         }
     }
 
+    private var list: some View {
+        List {
+            if viewModel.showsEmptyPantryHint {
+                Text("Añade lo que tienes en la Despensa para ver primero lo que puedes cocinar ya.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
+            }
+            if let sections = viewModel.sections {
+                ForEach(sections) { group in
+                    Section(group.section.title) {
+                        rows(for: group.recipes)
+                    }
+                }
+            } else {
+                rows(for: viewModel.allRecipes)
+            }
+        }
+        .refreshable { await viewModel.load() }
+    }
+
     private func rows(for recipes: [RecipeRankingResult]) -> some View {
         ForEach(recipes) { result in
-            RecipeRow(name: result.recipe.name, badges: viewModel.badges(for: result))
+            Button {
+                Task { await viewModel.choose(recipeId: result.id) }
+            } label: {
+                RecipeRow(name: result.recipe.name, badges: viewModel.badges(for: result))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Elige esta receta y ábrela.")
         }
     }
 }

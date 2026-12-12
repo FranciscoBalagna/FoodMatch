@@ -1,0 +1,174 @@
+import SwiftUI
+import FoodMatchPresentation
+
+/// The Today deck: drag the top card left for «Hoy no» or right for «¡Esta!» (ADR 0012).
+/// Swiping is never the only way: the buttons below and the VoiceOver actions do the same.
+struct RecipeDeckView: View {
+    @Bindable var viewModel: TodayViewModel
+    @State private var offset: CGSize = .zero
+    @State private var isPastThreshold = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// How far the card has to travel to count as a swipe.
+    private let threshold: CGFloat = 110
+
+    var body: some View {
+        VStack(spacing: 16) {
+            if viewModel.showsEmptyPantryHint {
+                Text("Añade lo que tienes en la Despensa para ver primero lo que puedes cocinar ya.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            if let card = viewModel.currentCard {
+                stack(top: card)
+                if let position = viewModel.deckPosition {
+                    Text(position)
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                buttons(for: card)
+            } else if viewModel.isDeckFinished {
+                finished
+            }
+        }
+        .padding()
+        .sensoryFeedback(.selection, trigger: isPastThreshold) { _, new in new }
+    }
+
+    private func stack(top card: RecipeCard) -> some View {
+        ZStack {
+            // The next cards peek out behind, so it reads as a deck.
+            ForEach(Array(viewModel.upcomingCards().enumerated().reversed()), id: \.element.id) { index, next in
+                RecipeCardView(card: next)
+                    .scaleEffect(1 - CGFloat(index + 1) * 0.04, anchor: .bottom)
+                    .offset(y: CGFloat(index + 1) * 12)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+
+            RecipeCardView(card: card)
+                .overlay(alignment: .top) { stamp }
+                .offset(x: offset.width, y: reduceMotion ? 0 : offset.height * 0.2)
+                .rotationEffect(reduceMotion ? .zero : .degrees(Double(offset.width / 20)))
+                .gesture(drag(for: card))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(card.accessibilityLabel)
+                .accessibilityHint("Desliza a la derecha para elegirla o a la izquierda para pasar.")
+                .accessibilityActions {
+                    Button("Elegir") { choose(card) }
+                    Button("Hoy no") { skip(card) }
+                    if viewModel.canUndo {
+                        Button("Deshacer") { undo() }
+                    }
+                }
+                .id(card.id)
+        }
+    }
+
+    /// «¡ESTA!» or «HOY NO», more visible the further the card goes.
+    @ViewBuilder
+    private var stamp: some View {
+        let progress = min(abs(offset.width) / threshold, 1)
+        if offset.width > 0 {
+            stampLabel("¡ESTA!", color: .accentColor).opacity(progress)
+        } else if offset.width < 0 {
+            stampLabel("HOY NO", color: .secondary).opacity(progress)
+        }
+    }
+
+    private func stampLabel(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.title.weight(.heavy))
+            .foregroundStyle(color)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(color, lineWidth: 3))
+            .padding(.top, 36)
+            .accessibilityHidden(true)
+    }
+
+    private func drag(for card: RecipeCard) -> some Gesture {
+        DragGesture()
+            .onChanged { value in
+                offset = value.translation
+                isPastThreshold = abs(value.translation.width) > threshold
+            }
+            .onEnded { value in
+                if value.translation.width > threshold {
+                    choose(card)
+                } else if value.translation.width < -threshold {
+                    skip(card)
+                } else {
+                    withAnimation(.spring) { offset = .zero }
+                }
+                isPastThreshold = false
+            }
+    }
+
+    private func buttons(for card: RecipeCard) -> some View {
+        HStack(spacing: 24) {
+            Button { skip(card) } label: {
+                Label("Hoy no", systemImage: "xmark")
+            }
+            .buttonStyle(.bordered)
+
+            Button { undo() } label: {
+                Label("Deshacer", systemImage: "arrow.uturn.backward")
+                    .labelStyle(.iconOnly)
+            }
+            .buttonStyle(.bordered)
+            .disabled(!viewModel.canUndo)
+
+            Button { choose(card) } label: {
+                Label("¡Esta!", systemImage: "checkmark")
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .controlSize(.large)
+    }
+
+    private var finished: some View {
+        ContentUnavailableView {
+            Label("Ya las has visto todas", systemImage: "rectangle.stack")
+        } description: {
+            Text("Mira todas las recetas en lista o vuelve a empezar.")
+        } actions: {
+            Button("Ver como lista") { viewModel.displayMode = .list }
+                .buttonStyle(.borderedProminent)
+            Button("Empezar de nuevo") { viewModel.restartDeck() }
+        }
+    }
+
+    // MARK: - Actions
+
+    private func skip(_ card: RecipeCard) {
+        fly(to: -1) { viewModel.discard(recipeId: card.id) }
+    }
+
+    private func choose(_ card: RecipeCard) {
+        fly(to: 1) { Task { await viewModel.choose(recipeId: card.id) } }
+    }
+
+    private func undo() {
+        offset = .zero
+        withAnimation(.spring) { viewModel.undoDiscard() }
+    }
+
+    /// Sends the card off screen to one side, then runs the action and puts the next card in place.
+    private func fly(to direction: CGFloat, then action: @escaping () -> Void) {
+        guard !reduceMotion else {
+            action()
+            offset = .zero
+            return
+        }
+        withAnimation(.easeIn(duration: 0.2)) {
+            offset = CGSize(width: direction * 600, height: offset.height)
+        } completion: {
+            action()
+            offset = .zero
+        }
+    }
+}

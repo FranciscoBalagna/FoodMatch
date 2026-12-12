@@ -60,4 +60,4 @@ Solo estilos de texto del sistema, para que Dynamic Type funcione sin trabajo ex
 
 ## Fuera de alcance
 
-Tarjetas con swipe, imágenes de recetas, paleta de color propia y tipografía personalizada. Se decidirán con el diseño definitivo de «Hoy».
+Imágenes de recetas, paleta de color propia y tipografía personalizada. Se decidirán con el diseño definitivo de «Hoy».

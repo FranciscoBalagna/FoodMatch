@@ -108,7 +108,8 @@ public struct RankRecipesUseCase: Sendable {
                     context: context,
                     availability: Self.availabilityReasons(missingIds: missingIds, toThawIds: toThawIds,
                                                            ingredientsById: ingredientsById)
-                )
+                ),
+                ingredients: recipe.ingredientIds.compactMap { ingredientsById[$0].map(ReasonIngredient.init) }
             )
         }
 

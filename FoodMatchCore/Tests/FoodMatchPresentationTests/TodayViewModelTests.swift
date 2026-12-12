@@ -129,6 +129,81 @@ struct TodayViewModelTests {
         #expect(viewModel.visibleRecipes.map(\.id).contains("salad"))
     }
 
+    @Test("the deck shows one card at a time, in ranking order, with its position")
+    func deck() async throws {
+        let viewModel = makeViewModel(
+            recipes: [Fixtures.recipe("salad", ["spinach"]), Fixtures.recipe("pasta", ["pasta", "eggs"]), Fixtures.recipe("rice", ["rice"])],
+            pantry: Fixtures.pantry(active: ["spinach", "rice"])
+        )
+        await viewModel.load()
+
+        #expect(viewModel.displayMode == .cards)
+        let first = try #require(viewModel.currentCard)
+        #expect(first.section == .ready)
+        #expect(viewModel.deckPosition == "1 de 3")
+        #expect(viewModel.upcomingCards().count == 2)
+
+        viewModel.discard(recipeId: first.id)
+        #expect(viewModel.deckPosition == "2 de 3")
+        #expect(viewModel.currentCard?.id != first.id)
+        #expect(viewModel.upcomingCards().map(\.id) == ["pasta"])
+    }
+
+    @Test("undo brings back the last discarded card; restarting brings back all of them")
+    func undoAndRestart() async throws {
+        let viewModel = makeViewModel(
+            recipes: [Fixtures.recipe("salad", ["spinach"]), Fixtures.recipe("rice", ["rice"])],
+            pantry: Fixtures.pantry(active: ["spinach", "rice"])
+        )
+        await viewModel.load()
+        let order = viewModel.visibleRecipes.map(\.id)
+        #expect(!viewModel.canUndo)
+
+        viewModel.discard(recipeId: order[0])
+        viewModel.discard(recipeId: order[1])
+        #expect(viewModel.currentCard == nil)
+        #expect(viewModel.isDeckFinished)
+        #expect(viewModel.deckPosition == nil)
+        // The list still shows everything: discards only thin the deck.
+        #expect(viewModel.sections?.flatMap { $0.recipes.map(\.id) }.count == 2)
+
+        viewModel.undoDiscard()
+        #expect(viewModel.currentCard?.id == order[1])
+        #expect(!viewModel.isDeckFinished)
+
+        viewModel.restartDeck()
+        #expect(viewModel.visibleRecipes.map(\.id) == order)
+        #expect(!viewModel.canUndo)
+    }
+
+    @Test("«Hoy no» is not recorded in the history")
+    func discardIsNotHistory() async throws {
+        let viewModel = makeViewModel(recipes: [Fixtures.recipe("salad", ["spinach"])], pantry: Fixtures.pantry(active: ["spinach"]))
+        await viewModel.load()
+        viewModel.discard(recipeId: "salad")
+        #expect(await history.entries.isEmpty)
+    }
+
+    @Test("choosing the top card by id records it and opens it; its card is still available for the recipe screen")
+    func chooseById() async throws {
+        let viewModel = makeViewModel(recipes: [Fixtures.recipe("salad", ["spinach"])], pantry: Fixtures.pantry(active: ["spinach"]))
+        await viewModel.load()
+
+        await viewModel.choose(recipeId: "salad")
+
+        #expect(viewModel.path == [.recipeDetail(recipeId: "salad")])
+        #expect(viewModel.card(recipeId: "salad")?.name == "salad")
+        #expect(await history.entries.map(\.recipeId) == ["salad"])
+    }
+
+    @Test("with no recipes at all the deck is empty but not «finished»")
+    func noRecipes() async {
+        let viewModel = makeViewModel(recipes: [], pantry: .empty)
+        await viewModel.load()
+        #expect(viewModel.currentCard == nil)
+        #expect(!viewModel.isDeckFinished)
+    }
+
     @Test("choosing records the meal and opens the recipe")
     func choose() async throws {
         let viewModel = makeViewModel(

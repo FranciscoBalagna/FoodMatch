@@ -15,10 +15,13 @@ public struct RecipeRankingResult: Identifiable, Sendable {
     public let availabilityTier: Int
     /// Por qué ha quedado en esta posición, de lo que más aportó a lo que menos (ADR 0009).
     public let reasons: [RankingReason]
+    /// Los ingredientes de la receta, en su orden y con nombre, para la carta y el detalle (ADR 0012).
+    /// Un id sin ficha en el catálogo no se puede nombrar y no aparece aquí.
+    public let ingredients: [ReasonIngredient]
 
     public init(recipe: Recipe, score: Double, matchPercentage: Double, missingIngredientIds: [String],
                 ingredientIdsToThaw: [String] = [], isFullyAvailable: Bool, availabilityTier: Int = 0,
-                reasons: [RankingReason] = []) {
+                reasons: [RankingReason] = [], ingredients: [ReasonIngredient] = []) {
         self.recipe = recipe
         self.score = score
         self.matchPercentage = matchPercentage
@@ -27,5 +30,6 @@ public struct RecipeRankingResult: Identifiable, Sendable {
         self.isFullyAvailable = isFullyAvailable
         self.availabilityTier = availabilityTier
         self.reasons = reasons
+        self.ingredients = ingredients
     }
 }

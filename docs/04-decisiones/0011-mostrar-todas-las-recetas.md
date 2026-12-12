@@ -32,5 +32,5 @@ Hasta ahora, fuera del modo antojo, una receta solo aparecía en «Hoy» si hab�
 ## Consecuencias
 - «Hoy» nunca está vacío si hay recetas: con la despensa vacía salen todas, cada una con lo que le falta.
 - Arriba siempre está lo que se puede cocinar ya, y cada receta dice qué le falta o qué hay que descongelar.
-- Con muchas recetas, la lista crecerá. Cuando llegue el swipe se verá una a una, así que el orden importa más que el filtro.
+- Con muchas recetas, la lista crecerá. Con el mazo de cartas ([ADR 0012](0012-hoy-como-mazo-de-cartas.md)) se ven una a una, así que el orden importa más que el filtro.
 - El modo antojo sigue mostrando todas las recetas ordenadas solo por su score, pero ahora también dice qué falta.
