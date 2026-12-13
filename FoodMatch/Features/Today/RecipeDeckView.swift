@@ -7,6 +7,8 @@ struct RecipeDeckView: View {
     @Bindable var viewModel: TodayViewModel
     @State private var offset: CGSize = .zero
     @State private var isPastThreshold = false
+    /// From the tap on «¡Esta!» until the choice is saved or fails: blocks a second choice meanwhile.
+    @State private var isChoosing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// How far the card has to travel to count as a swipe.
@@ -45,6 +47,7 @@ struct RecipeDeckView: View {
                 .offset(x: offset.width, y: reduceMotion ? 0 : offset.height * 0.2)
                 .rotationEffect(reduceMotion ? .zero : .degrees(Double(offset.width / 20)))
                 .gesture(drag(for: card))
+                .allowsHitTesting(!isChoosing)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(card.accessibilityLabel)
                 .accessibilityHint("Desliza a la derecha para elegirla o a la izquierda para pasar.")
@@ -139,6 +142,7 @@ struct RecipeDeckView: View {
             .buttonStyle(.borderedProminent)
         }
         .controlSize(.large)
+        .disabled(isChoosing || viewModel.isSavingChoice)
     }
 
     private var finished: some View {
@@ -160,7 +164,21 @@ struct RecipeDeckView: View {
     }
 
     private func choose(_ card: RecipeCard) {
-        fly(to: 1) { Task { await viewModel.accept(recipeId: card.id) } }
+        guard !isChoosing, !viewModel.isSavingChoice else { return }
+        isChoosing = true
+        fly(to: 1, resettingOffset: false) {
+            Task {
+                let saved = await viewModel.accept(recipeId: card.id)
+                if saved || reduceMotion {
+                    // Saved: the next card is already on top and just takes its place.
+                    offset = .zero
+                } else {
+                    // Not saved: the same card comes back, so the user can try again.
+                    withAnimation(.spring) { offset = .zero }
+                }
+                isChoosing = false
+            }
+        }
     }
 
     private func undo() {
@@ -169,17 +187,18 @@ struct RecipeDeckView: View {
     }
 
     /// Sends the card off screen to one side, then runs the action and puts the next card in place.
-    private func fly(to direction: CGFloat, then action: @escaping () -> Void) {
+    /// With `resettingOffset: false` the action puts the card back itself, once it knows the outcome.
+    private func fly(to direction: CGFloat, resettingOffset: Bool = true, then action: @escaping () -> Void) {
         guard !reduceMotion else {
             action()
-            offset = .zero
+            if resettingOffset { offset = .zero }
             return
         }
         withAnimation(.easeIn(duration: 0.2)) {
             offset = CGSize(width: direction * 600, height: offset.height)
         } completion: {
             action()
-            offset = .zero
+            if resettingOffset { offset = .zero }
         }
     }
 }

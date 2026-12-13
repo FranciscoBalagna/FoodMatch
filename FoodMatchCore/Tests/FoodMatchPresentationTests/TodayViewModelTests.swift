@@ -232,6 +232,50 @@ struct TodayViewModelTests {
         #expect(viewModel.actionError != nil)
     }
 
+    @Test("a second «¡Esta!» while the first is still saving is ignored: one history entry, one recipe opened")
+    func doubleAcceptSavesOnce() async throws {
+        let gate = GatedHistoryRepository()
+        let viewModel = makeViewModel(
+            recipes: [Fixtures.recipe("salad", ["spinach"]), Fixtures.recipe("pasta", ["pasta"])],
+            pantry: Fixtures.pantry(active: ["spinach", "pasta"]),
+            recordMealSelection: RecordMealSelectionUseCase(mealHistoryRepository: gate)
+        )
+        await viewModel.load()
+
+        let first = Task { await viewModel.accept(recipeId: "salad") }
+        await gate.waitUntilCalled()
+        #expect(viewModel.isSavingChoice)
+        #expect(await viewModel.accept(recipeId: "salad") == false)
+        #expect(await viewModel.accept(recipeId: "pasta") == false)
+        await viewModel.choose(recipeId: "pasta") // from the list: also ignored meanwhile
+
+        await gate.release()
+        #expect(await first.value)
+        #expect(await gate.recorded == ["salad"])
+        #expect(viewModel.path == [.recipeDetail(recipeId: "salad")])
+        #expect(!viewModel.isSavingChoice)
+        #expect(viewModel.currentCard?.id == "pasta")
+        // Already chosen: accepting it again does nothing.
+        #expect(await viewModel.accept(recipeId: "salad") == false)
+        #expect(await gate.recorded == ["salad"])
+    }
+
+    @Test("after a failed save the user can try again")
+    func acceptRetryAfterFailure() async throws {
+        let viewModel = makeViewModel(
+            recipes: [Fixtures.recipe("salad", ["spinach"])],
+            pantry: Fixtures.pantry(active: ["spinach"]),
+            recordMealSelection: RecordMealSelectionUseCase(mealHistoryRepository: FailingRecordHistoryRepository())
+        )
+        await viewModel.load()
+
+        #expect(await viewModel.accept(recipeId: "salad") == false)
+        #expect(!viewModel.isSavingChoice)
+        #expect(await viewModel.accept(recipeId: "salad") == false)
+        #expect(viewModel.currentCard?.id == "salad")
+        #expect(viewModel.actionError != nil)
+    }
+
     @Test("choosing from the list opens the recipe and leaves the deck as it is")
     func chooseFromListKeepsDeck() async throws {
         let viewModel = makeViewModel(
@@ -330,4 +374,31 @@ private struct FailingRecordHistoryRepository: MealHistoryRepository {
     func record(recipeId: String, at date: Date) async throws { throw Failure() }
     func lastSelection(forRecipeId recipeId: String) async throws -> Date? { nil }
     func entries(since date: Date) async throws -> [MealHistoryEntry] { [] }
+}
+
+/// Holds `record` until the test releases it, to look at the ViewModel while a choice is being saved.
+private actor GatedHistoryRepository: MealHistoryRepository {
+    private(set) var recorded: [String] = []
+    private var gate: CheckedContinuation<Void, Never>?
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func record(recipeId: String, at date: Date) async throws {
+        recorded.append(recipeId)
+        waiters.forEach { $0.resume() }
+        waiters = []
+        await withCheckedContinuation { gate = $0 }
+    }
+
+    func lastSelection(forRecipeId recipeId: String) async throws -> Date? { nil }
+    func entries(since date: Date) async throws -> [MealHistoryEntry] { [] }
+
+    func waitUntilCalled() async {
+        guard recorded.isEmpty else { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+
+    func release() {
+        gate?.resume()
+        gate = nil
+    }
 }

@@ -10,6 +10,9 @@ public final class TodayViewModel {
     public private(set) var filters: UserFilters
     /// Error from the last user action (choose a recipe). Loading errors go to `state`.
     public private(set) var actionError: String?
+    /// `true` while a choice is being saved. Further choices are ignored until it finishes, so a double tap
+    /// cannot record the same meal twice or open the recipe twice.
+    public private(set) var isSavingChoice = false
     public var path: [TodayRoute] = []
     /// Cards (default) or the grouped list.
     public var displayMode: TodayDisplayMode = .cards
@@ -155,11 +158,16 @@ public final class TodayViewModel {
 
     /// Swipe right on the card with this id ("¡Esta!"): like `choose`, and the card leaves the deck,
     /// so the next one is on top when the user comes back. If saving fails, the card stays.
-    public func accept(recipeId: String) async {
-        guard let result = allRecipes.first(where: { $0.id == recipeId }) else { return }
-        if await choose(result) {
+    /// Returns whether it was saved: `false` also when another choice is still being saved.
+    @discardableResult
+    public func accept(recipeId: String) async -> Bool {
+        guard !isSavingChoice, !chosenIds.contains(recipeId),
+              let result = allRecipes.first(where: { $0.id == recipeId }) else { return false }
+        let saved = await choose(result)
+        if saved {
             chosenIds.insert(recipeId)
         }
+        return saved
     }
 
     /// Tap in the list: record the choice and open the recipe. The deck is left as it is.
@@ -169,8 +177,12 @@ public final class TodayViewModel {
     }
 
     /// Record the choice (feeds the variety signal) and open the recipe. Returns whether it was saved.
+    /// Ignored (returns `false`) while another choice is being saved.
     @discardableResult
     public func choose(_ result: RecipeRankingResult) async -> Bool {
+        guard !isSavingChoice else { return false }
+        isSavingChoice = true
+        defer { isSavingChoice = false }
         do {
             try await recordMealSelection.execute(recipeId: result.id, at: now())
             actionError = nil
