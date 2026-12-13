@@ -27,6 +27,6 @@ Toda la documentación del proyecto vive aquí, junto al código, y se actualiza
 
 ## Convenciones
 
-1. **Español**, frases cortas, tablas cuando se compara.
+1. **Español**, frases cortas, tablas cuando se compara. El código, los comentarios y los commits van en inglés ([ADR 0013](04-decisiones/0013-idioma-del-proyecto.md)).
 2. **Cada cambio de comportamiento actualiza su documento** en el mismo PR (funcionalidad nueva → `FUNCIONALIDADES.md`; decisión técnica → ADR nuevo).
 3. **Las decisiones no se reescriben**: si cambian, se crea un ADR nuevo que sustituye al anterior.
