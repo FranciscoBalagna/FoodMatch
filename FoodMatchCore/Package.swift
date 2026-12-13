@@ -24,6 +24,8 @@ var targets: [Target] = [
 #if !os(Linux)
 products.append(.library(name: "FoodMatchData", targets: ["FoodMatchData"]))
 targets.append(.target(name: "FoodMatchData", dependencies: ["FoodMatchDomain"]))
+// Tests de integración de los repositorios SwiftData con un contenedor en memoria. Solo macOS.
+targets.append(.testTarget(name: "FoodMatchDataTests", dependencies: ["FoodMatchData", "FoodMatchDomain"]))
 #endif
 
 let package = Package(

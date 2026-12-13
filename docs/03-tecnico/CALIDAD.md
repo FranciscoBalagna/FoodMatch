@@ -4,7 +4,7 @@
 
 ```bash
 swift build --package-path FoodMatchCore   # Domain + Data (en macOS)
-swift test  --package-path FoodMatchCore   # tests del dominio y de los ViewModels, sin simulador
+swift test  --package-path FoodMatchCore   # tests del dominio, de los ViewModels y (en macOS) de los repositorios SwiftData, sin simulador
 xcodebuild -project FoodMatch.xcodeproj -scheme FoodMatch \
   -destination 'generic/platform=iOS Simulator' build   # la app
 ```
@@ -33,6 +33,7 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 | `ReasonBadgeTests` | Texto, icono y tono de cada motivo (también «Falta: nata» y «Faltan 3 ingredientes»), lista de ingredientes a descongelar y máximo de tres insignias sin repetir |
 | `TodayViewModelTests` | Carga del ranking, tres secciones («Listas para hacer», «Faltan algunos ingredientes» de 1 a 3, «Incompletas» con 4 o más; sin secciones en modo antojo), despensa vacía sin error y con la pista para llenarla (solo si ninguna receta usa nada de casa), descartar una receta hasta que cambian los filtros, elegir una receta (registra el historial con el reloj inyectado y navega al detalle) y error de carga; mazo de cartas: carta actual y contador, «Hoy no» sin historial, deshacer, empezar de nuevo, fin del mazo y elegir por id; un segundo «¡Esta!» mientras se guarda el primero se ignora (una sola entrada en el historial y un solo detalle abierto) y tras un fallo se puede reintentar |
 | `RecipeCardTests` | La carta separa ingredientes en casa, por descongelar y que faltan, resume listas largas, línea de esfuerzo y congelación, y no repite «Se puede congelar» |
+| `SwiftDataRepositoriesTests` (solo macOS) | Los repositorios SwiftData reales con un contenedor en memoria: guardar y leer cada entidad con todos sus campos, actualizar sin duplicar, borrar un ingrediente y sus unidades de la despensa con un único guardado (y archivarlo si una receta lo usa), y si ese guardado falla con todo preparado, `rollback()` deja la despensa y el catálogo como estaban, la despensa (corregir fecha, congelar, descongelar, quitar, unidad inexistente), el historial y la carga de las semillas en una instalación nueva |
 
 ## Garantías
 
@@ -40,6 +41,3 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 - **Fronteras del dominio y de la presentación:** el CI ejecuta los tests también en Linux, donde SwiftData no existe. Si el dominio o los ViewModels llegaran a importarlo, ese job falla.
 - **CI en cada PR:** GitHub Actions compila Domain y Data en macOS, ejecuta los tests en macOS y Linux y compila la app iOS con `xcodebuild`.
 
-## Qué falta
-
-- Tests de integración de los repositorios SwiftData con un `ModelContainer` en memoria (necesitan macOS).
