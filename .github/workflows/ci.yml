@@ -9,14 +9,25 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Pinned toolchain: the same Xcode and Swift as the development Mac, so CI never moves on its own.
+# To upgrade, change these values (and the Linux image below) in one PR.
+env:
+  XCODE_VERSION: "27.2"
+  SWIFT_VERSION: "6.4.2"
+
 jobs:
   core-macos:
     name: Core (macOS)
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
-      - name: Swift version
-        run: swift --version
+      - name: Select Xcode
+        run: sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+      - name: Check toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          swift --version 2>&1 | grep -q "Swift version ${SWIFT_VERSION}" || { echo "Expected Swift ${SWIFT_VERSION}"; exit 1; }
       - name: Build Domain + Data
         run: swift build --package-path FoodMatchCore
       - name: Test Domain
@@ -25,17 +36,21 @@ jobs:
   domain-linux:
     # Sin SwiftData disponible: si el dominio o los ViewModels llegaran a depender de él, este job falla.
     name: Domain + Presentation (Linux, sin SwiftData)
-    runs-on: ubuntu-latest
-    container: swift:6.2
+    runs-on: ubuntu-24.04
+    container: swift:6.4.2-noble
     steps:
       - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
       - name: Test Domain
         run: swift test --package-path FoodMatchCore
 
   app-ios:
     name: App (iOS build)
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
       - name: Build app
         run: xcodebuild -project FoodMatch.xcodeproj -scheme FoodMatch -destination 'generic/platform=iOS Simulator' build

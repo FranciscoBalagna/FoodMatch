@@ -40,4 +40,5 @@ Los tests no necesitan simulador. Los tests usan **Swift Testing** (`@Test`, `#e
 - **Deterministas:** los casos de uso reciben el reloj y el calendario por parámetro, y los tests usan una fecha fija y un calendario en UTC.
 - **Fronteras del dominio y de la presentación:** el CI ejecuta los tests también en Linux, donde SwiftData no existe. Si el dominio o los ViewModels llegaran a importarlo, ese job falla.
 - **CI en cada PR:** GitHub Actions compila Domain y Data en macOS, ejecuta los tests en macOS y Linux y compila la app iOS con `xcodebuild`.
+- **Versiones fijas en el CI:** Xcode 27.2 y Swift 6.4.2, las mismas que en el Mac de desarrollo. El CI usa la imagen `xcode-27` de GitHub y elige Xcode 27.2 con `xcode-select`; en Linux usa la imagen `swift:6.4.2-noble`. Si la versión de Swift no coincide, el job falla. Para actualizar, se cambian `XCODE_VERSION`, `SWIFT_VERSION` y la imagen de Linux en `.github/workflows/ci.yml`, en un mismo PR.
 
