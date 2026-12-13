@@ -3,17 +3,19 @@ import Foundation
 import Testing
 import SwiftData
 import FoodMatchDomain
-import FoodMatchData
+@testable import FoodMatchData
 
 /// Saves and reads every entity through the real SwiftData repositories, on an in-memory container.
 /// macOS only: SwiftData does not exist on Linux, so this target is not built there.
 @Suite("SwiftData repositories")
 struct SwiftDataRepositoriesTests {
+    private let container: ModelContainer
     private let repositories: SwiftDataRepositories
     private let day = Date(timeIntervalSinceReferenceDate: 820_000_000)
 
     init() throws {
-        repositories = SwiftDataRepositories(modelContainer: try FoodMatchPersistence.makeContainer(inMemory: true))
+        container = try FoodMatchPersistence.makeContainer(inMemory: true)
+        repositories = SwiftDataRepositories(modelContainer: container)
     }
 
     private func ingredient(_ id: String, archived: Bool = false) -> Ingredient {
@@ -28,7 +30,7 @@ struct SwiftDataRepositoriesTests {
 
     // MARK: - Ingredients
 
-    @Test("Ingredients: save, read every field back, update in place and delete")
+    @Test("Ingredients: save, read every field back, update in place and remove")
     func ingredients() async throws {
         let repo = repositories.ingredients
         let eggs = Ingredient(id: "eggs", name: "Huevos", category: "Nevera", expirationType: .high,
@@ -46,8 +48,8 @@ struct SwiftDataRepositoriesTests {
         #expect(try await repo.fetchAll().count == 2) // same id: updated, not duplicated
         #expect(try await repo.fetch(byIds: ["eggs"]) == [renamed])
 
-        try await repo.delete(id: "rice")
-        try await repo.delete(id: "rice") // deleting twice is harmless
+        try await repo.remove(id: "rice", archive: false)
+        try await repo.remove(id: "rice", archive: false) // removing twice is harmless
         #expect(try await repo.fetchAll() == [renamed])
     }
 
@@ -102,6 +104,32 @@ struct SwiftDataRepositoriesTests {
 
         #expect(try await repositories.ingredients.fetchAll() == [ingredient("eggs", archived: true)])
         #expect(try await repositories.pantry.current().items.isEmpty)
+    }
+
+    @Test("If the save fails after units and ingredient are staged, nothing changes", arguments: [false, true])
+    func removeRollsBackOnSaveFailure(archive: Bool) async throws {
+        try await repositories.ingredients.upsert(ingredient("spinach"))
+        try await repositories.pantry.add(unit("u1", of: "spinach"))
+        try await repositories.pantry.add(unit("u2", of: "spinach", in: .freezer, expiresIn: nil))
+        struct SaveFailed: Error {}
+
+        // The same code the repository runs, on its own context, with a save that fails once everything is staged.
+        let context = ModelContext(container)
+        #expect(throws: SaveFailed.self) {
+            try IngredientRemoval.remove(id: "spinach", archive: archive, in: context) { staged in
+                #expect(staged.hasChanges) // the deletes (and the archive flag) are pending
+                throw SaveFailed()
+            }
+        }
+
+        // The context dropped its pending changes: a later save on it writes nothing.
+        #expect(!context.hasChanges)
+        try context.save()
+        // Seen from the context itself and from the other repositories, everything is as it was.
+        #expect(try context.fetchCount(FetchDescriptor<PantryItemEntity>()) == 2)
+        #expect(try context.fetch(FetchDescriptor<IngredientEntity>()).map(\.isArchived) == [false])
+        #expect(try await repositories.ingredients.fetchAll() == [ingredient("spinach")])
+        #expect(Set(try await repositories.pantry.current().items.map(\.id)) == ["u1", "u2"])
     }
 
     // MARK: - Recipes
