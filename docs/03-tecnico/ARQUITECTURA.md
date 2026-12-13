@@ -32,6 +32,7 @@ Las estrategias implementan `RecipeScoringStrategy` y las elige un `RecipeScorin
 - Cada repositorio es un `@ModelActor`, con su propio `ModelContext` fuera del hilo principal.
 - La despensa es una fila por unidad (`PantryItemEntity`).
 - Todos los modelos son compatibles con CloudKit: sin `@Attribute(.unique)` y con propiedades opcionales o con valor por defecto. La unicidad del `id` la garantizan los repositorios, que buscan antes de insertar.
+- Si la base de datos no se puede abrir al arrancar, la app no se cierra: `AppLaunch` registra el error con `Logger` y muestra `StartupErrorView` («No se pueden abrir tus datos») con un botón para probar otra vez. No se borra nada, así que los datos siguen ahí si el problema desaparece.
 - El esquema está versionado: los `@Model` se definen dentro de `FoodMatchSchemaV1` y el resto del módulo los usa con un `typealias`. `FoodMatchMigrationPlan` todavía no tiene etapas. Cada cambio en un `@Model` añade una versión y una etapa, y la V1 queda congelada.
 
 ## 4. Concurrencia
