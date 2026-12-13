@@ -53,6 +53,46 @@ struct SeedStarterRecipesUseCaseTests {
         #expect(try await recipes.fetchAll().count == 15)
     }
 
+    @Test("A fresh install seeds the catalogue and then all 15 recipes, with every ingredient found")
+    func firstLaunchSeedsCatalogThenRecipes() async throws {
+        // Same order as the app at launch: catalogue first, then recipes (AppDependencies.seedStarterContentIfNeeded).
+        let ingredients = InMemoryIngredientRepository(ingredients: [])
+        let recipes = InMemoryRecipeRepository()
+        let onboarding = InMemoryOnboardingStateRepository()
+
+        let catalogSeeded = try await SeedStarterCatalogUseCase(ingredientRepository: ingredients, onboardingState: onboarding).execute()
+        let recipeCount = try await SeedStarterRecipesUseCase(
+            recipeRepository: recipes, ingredientRepository: ingredients, onboardingState: onboarding
+        ).execute()
+
+        #expect(catalogSeeded)
+        #expect(recipeCount == 15)
+        let seeded = try await recipes.fetchAll()
+        #expect(Set(seeded.map(\.id)) == Set(StarterRecipes.recipes.map(\.id)))
+        let catalogIds = Set(try await ingredients.fetchAll().map(\.id))
+        #expect(catalogIds.count == StarterCatalog.ingredients.count)
+        for recipe in seeded {
+            let unknown = recipe.ingredientIds.filter { !catalogIds.contains($0) }
+            #expect(unknown.isEmpty, "\(recipe.id) uses ingredients missing from the catalogue: \(unknown)")
+        }
+        #expect(await onboarding.hasSeededCatalog())
+        #expect(await onboarding.hasSeededRecipes())
+    }
+
+    @Test("Recipes seeded before the catalogue would be skipped, so the order matters")
+    func recipesBeforeCatalogLoadNothing() async throws {
+        let ingredients = InMemoryIngredientRepository(ingredients: [])
+        let recipes = InMemoryRecipeRepository()
+        let onboarding = InMemoryOnboardingStateRepository()
+
+        let recipeCount = try await SeedStarterRecipesUseCase(
+            recipeRepository: recipes, ingredientRepository: ingredients, onboardingState: onboarding
+        ).execute()
+
+        #expect(recipeCount == 0)
+        #expect(try await recipes.fetchAll().isEmpty)
+    }
+
     @Test("Users who already have recipes do not get the samples")
     func existingRecipes() async throws {
         let own = Fixtures.recipe("own", ["eggs"])
