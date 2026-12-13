@@ -40,4 +40,30 @@ actor SwiftDataIngredientRepository: IngredientRepository {
             try modelContext.save()
         }
     }
+
+    func remove(id: String, archive: Bool) async throws {
+        let targetId = id
+        do {
+            let units = try modelContext.fetch(FetchDescriptor<PantryItemEntity>(
+                predicate: #Predicate<PantryItemEntity> { unit in unit.ingredientId == targetId }
+            ))
+            for unit in units { modelContext.delete(unit) }
+            let descriptor = FetchDescriptor<IngredientEntity>(
+                predicate: #Predicate<IngredientEntity> { entity in entity.id == targetId }
+            )
+            if let existing = try modelContext.fetch(descriptor).first {
+                if archive {
+                    existing.isArchived = true
+                } else {
+                    modelContext.delete(existing)
+                }
+            }
+            // A single save: the pantry and the catalogue change together or not at all.
+            try modelContext.save()
+        } catch {
+            // Drop the pending changes so a later save on this context does not apply half of them.
+            modelContext.rollback()
+            throw error
+        }
+    }
 }

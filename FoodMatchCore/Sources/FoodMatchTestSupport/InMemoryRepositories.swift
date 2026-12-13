@@ -24,9 +24,12 @@ public actor InMemoryRecipeRepository: RecipeRepository {
 
 public actor InMemoryIngredientRepository: IngredientRepository {
     public private(set) var ingredients: [Ingredient]
+    /// Pantry whose units `remove(id:archive:)` deletes. `nil` when a test does not need it.
+    private let pantry: InMemoryPantryRepository?
 
-    public init(ingredients: [Ingredient]) {
+    public init(ingredients: [Ingredient], pantry: InMemoryPantryRepository? = nil) {
         self.ingredients = ingredients
+        self.pantry = pantry
     }
 
     public func fetchAll() async throws -> [Ingredient] { ingredients }
@@ -42,6 +45,17 @@ public actor InMemoryIngredientRepository: IngredientRepository {
 
     public func delete(id: String) async throws {
         ingredients.removeAll { $0.id == id }
+    }
+
+    public func remove(id: String, archive: Bool) async throws {
+        await pantry?.removeUnits(ofIngredient: id)
+        if archive {
+            if let index = ingredients.firstIndex(where: { $0.id == id }) {
+                ingredients[index] = ingredients[index].withArchived(true)
+            }
+        } else {
+            ingredients.removeAll { $0.id == id }
+        }
     }
 }
 
@@ -76,6 +90,11 @@ public actor InMemoryPantryRepository: PantryRepository {
 
     public func remove(itemId: String) async throws {
         state.items.removeAll { $0.id == itemId }
+    }
+
+    /// Used by `InMemoryIngredientRepository.remove(id:archive:)`.
+    public func removeUnits(ofIngredient ingredientId: String) {
+        state.items.removeAll { $0.ingredientId == ingredientId }
     }
 
     private func index(of itemId: String) throws -> Int {

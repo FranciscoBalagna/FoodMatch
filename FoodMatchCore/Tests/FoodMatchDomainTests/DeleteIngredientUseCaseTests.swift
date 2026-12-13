@@ -7,12 +7,11 @@ import FoodMatchTestSupport
 struct DeleteIngredientUseCaseTests {
     private func makeSUT(recipes: [Recipe], pantry: PantryState)
         -> (DeleteIngredientUseCase, InMemoryIngredientRepository, InMemoryPantryRepository) {
-        let ingredients = InMemoryIngredientRepository(ingredients: Fixtures.allIngredients)
         let pantryRepository = InMemoryPantryRepository(state: pantry)
+        let ingredients = InMemoryIngredientRepository(ingredients: Fixtures.allIngredients, pantry: pantryRepository)
         let sut = DeleteIngredientUseCase(
             ingredientRepository: ingredients,
-            recipeRepository: InMemoryRecipeRepository(recipes: recipes),
-            pantryRepository: pantryRepository
+            recipeRepository: InMemoryRecipeRepository(recipes: recipes)
         )
         return (sut, ingredients, pantryRepository)
     }
@@ -60,6 +59,22 @@ struct DeleteIngredientUseCaseTests {
         #expect(try await pantry.current().items.count == 1)
     }
 
+    @Test("If the removal fails, the pantry and the catalogue are left exactly as they were")
+    func failureChangesNothing() async throws {
+        let pantry = InMemoryPantryRepository(state: PantryState(items: [Fixtures.item("eggs")]))
+        let ingredients = FailingRemovalIngredientRepository(ingredients: Fixtures.allIngredients)
+        let sut = DeleteIngredientUseCase(
+            ingredientRepository: ingredients,
+            recipeRepository: InMemoryRecipeRepository(recipes: [])
+        )
+
+        await #expect(throws: RemovalFailed.self) {
+            try await sut.execute(ingredientId: "eggs")
+        }
+        #expect(try await ingredients.fetchAll().count == Fixtures.allIngredients.count)
+        #expect(try await pantry.current().items.map(\.ingredientId) == ["eggs"])
+    }
+
     @Test("An archived ingredient no longer counts as available in the ranking")
     func archivedIsMissingInRanking() async throws {
         let recipes = [Fixtures.recipe("salad", ["spinach"])]
@@ -70,4 +85,18 @@ struct DeleteIngredientUseCaseTests {
         let ranking = try await Fixtures.useCase(recipes: recipes, pantry: .empty).execute(filters: Fixtures.filters())
         #expect(ranking.first?.missingIngredientIds == ["spinach"])
     }
+}
+
+private struct RemovalFailed: Error {}
+
+/// Reads like the in-memory repository but its single write fails, as a broken save would.
+private actor FailingRemovalIngredientRepository: IngredientRepository {
+    private let ingredients: [Ingredient]
+    init(ingredients: [Ingredient]) { self.ingredients = ingredients }
+
+    func fetchAll() async throws -> [Ingredient] { ingredients }
+    func fetch(byIds ids: [String]) async throws -> [Ingredient] { ingredients.filter { ids.contains($0.id) } }
+    func upsert(_ ingredient: Ingredient) async throws { throw RemovalFailed() }
+    func delete(id: String) async throws { throw RemovalFailed() }
+    func remove(id: String, archive: Bool) async throws { throw RemovalFailed() }
 }
