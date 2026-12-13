@@ -17,6 +17,7 @@ Cada decisión importante se documenta en un fichero corto con **contexto**, **d
 | [0011](0011-mostrar-todas-las-recetas.md) | Mostrar todas las recetas: lo que falta ordena, no oculta | Dominio y presentación | Aceptada |
 | [0012](0012-hoy-como-mazo-de-cartas.md) | «Hoy» como mazo de cartas: elegir la receta deslizando | Presentación | Aceptada |
 | [0013](0013-idioma-del-proyecto.md) | Idioma del proyecto: código en inglés, documentación en español | Proceso | Aceptada |
+| [0014](0014-semillas-sin-duplicados-con-icloud.md) | Semillas sin duplicados al sincronizar con iCloud | Datos | Aceptada |
 
 ## Plantilla
 
