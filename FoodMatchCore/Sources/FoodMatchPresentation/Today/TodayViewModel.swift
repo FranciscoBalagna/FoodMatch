@@ -18,6 +18,8 @@ public final class TodayViewModel {
     private var discardedIds: Set<String> = []
     /// Discards in order, so the last one can be undone.
     private var discardHistory: [String] = []
+    /// Recipes chosen from the deck in this session: they leave the deck, and «Deshacer» does not bring them back.
+    private var chosenIds: Set<String> = []
     /// Guards against an older, slower load overwriting a newer one.
     private var loadGeneration = 0
 
@@ -38,9 +40,9 @@ public final class TodayViewModel {
         self.now = now
     }
 
-    /// Ranked recipes still on the deck (loaded minus discarded).
+    /// Ranked recipes still on the deck (loaded minus discarded and chosen).
     public var visibleRecipes: [RecipeRankingResult] {
-        (state.value ?? []).filter { !discardedIds.contains($0.id) }
+        (state.value ?? []).filter { !discardedIds.contains($0.id) && !chosenIds.contains($0.id) }
     }
 
     /// Every loaded recipe, discarded or not: the list is the full overview, discards only thin the deck.
@@ -118,6 +120,7 @@ public final class TodayViewModel {
         filters = newFilters
         discardedIds = []
         discardHistory = []
+        chosenIds = []
         await load()
     }
 
@@ -139,30 +142,43 @@ public final class TodayViewModel {
         discardedIds.remove(last)
     }
 
-    /// Shuffles nothing: puts every discarded card back, in ranking order.
+    /// Shuffles nothing: puts every discarded and chosen card back, in ranking order.
     public func restartDeck() {
         discardedIds = []
         discardHistory = []
+        chosenIds = []
     }
 
     public func dismissActionError() {
         actionError = nil
     }
 
-    /// Swipe right on the card with this id ("¡Esta!"), or tap it in the list.
+    /// Swipe right on the card with this id ("¡Esta!"): like `choose`, and the card leaves the deck,
+    /// so the next one is on top when the user comes back. If saving fails, the card stays.
+    public func accept(recipeId: String) async {
+        guard let result = allRecipes.first(where: { $0.id == recipeId }) else { return }
+        if await choose(result) {
+            chosenIds.insert(recipeId)
+        }
+    }
+
+    /// Tap in the list: record the choice and open the recipe. The deck is left as it is.
     public func choose(recipeId: String) async {
         guard let result = allRecipes.first(where: { $0.id == recipeId }) else { return }
         await choose(result)
     }
 
-    /// Swipe right: record the choice (feeds the variety signal) and open the recipe.
-    public func choose(_ result: RecipeRankingResult) async {
+    /// Record the choice (feeds the variety signal) and open the recipe. Returns whether it was saved.
+    @discardableResult
+    public func choose(_ result: RecipeRankingResult) async -> Bool {
         do {
             try await recordMealSelection.execute(recipeId: result.id, at: now())
             actionError = nil
             path.append(.recipeDetail(recipeId: result.id))
+            return true
         } catch {
             actionError = "No se ha podido guardar tu elección."
+            return false
         }
     }
 }

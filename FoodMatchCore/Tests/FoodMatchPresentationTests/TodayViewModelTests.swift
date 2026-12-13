@@ -12,7 +12,8 @@ struct TodayViewModelTests {
     private func makeViewModel(
         recipes: [Recipe],
         pantry: PantryState,
-        filters: UserFilters = Fixtures.filters()
+        filters: UserFilters = Fixtures.filters(),
+        recordMealSelection: RecordMealSelectionUseCase? = nil
     ) -> TodayViewModel {
         let rankRecipes = RankRecipesUseCase(
             recipeRepository: InMemoryRecipeRepository(recipes: recipes),
@@ -24,7 +25,7 @@ struct TodayViewModelTests {
         )
         return TodayViewModel(
             rankRecipes: rankRecipes,
-            recordMealSelection: RecordMealSelectionUseCase(mealHistoryRepository: history),
+            recordMealSelection: recordMealSelection ?? RecordMealSelectionUseCase(mealHistoryRepository: history),
             filters: filters,
             now: { referenceDate }
         )
@@ -196,6 +197,76 @@ struct TodayViewModelTests {
         #expect(await history.entries.map(\.recipeId) == ["salad"])
     }
 
+    @Test("«¡Esta!» on the top card opens it and, when saved, the next card is on top on the way back")
+    func acceptAdvancesDeck() async throws {
+        let viewModel = makeViewModel(
+            recipes: [Fixtures.recipe("salad", ["spinach"]), Fixtures.recipe("pasta", ["pasta"])],
+            pantry: Fixtures.pantry(active: ["spinach", "pasta"])
+        )
+        await viewModel.load()
+        #expect(viewModel.currentCard?.id == "salad")
+
+        await viewModel.accept(recipeId: "salad")
+
+        #expect(viewModel.path == [.recipeDetail(recipeId: "salad")])
+        #expect(await history.entries.map(\.recipeId) == ["salad"])
+        viewModel.path.removeAll()
+        #expect(viewModel.currentCard?.id == "pasta")
+        #expect(viewModel.card(recipeId: "salad")?.name == "salad")
+        #expect(viewModel.allRecipes.map(\.id) == ["salad", "pasta"])
+    }
+
+    @Test("if saving the choice fails, the card stays on top, nothing opens and the error shows")
+    func acceptFailureKeepsCard() async throws {
+        let viewModel = makeViewModel(
+            recipes: [Fixtures.recipe("salad", ["spinach"]), Fixtures.recipe("pasta", ["pasta"])],
+            pantry: Fixtures.pantry(active: ["spinach", "pasta"]),
+            recordMealSelection: RecordMealSelectionUseCase(mealHistoryRepository: FailingRecordHistoryRepository())
+        )
+        await viewModel.load()
+
+        await viewModel.accept(recipeId: "salad")
+
+        #expect(viewModel.currentCard?.id == "salad")
+        #expect(viewModel.path.isEmpty)
+        #expect(viewModel.actionError != nil)
+    }
+
+    @Test("choosing from the list opens the recipe and leaves the deck as it is")
+    func chooseFromListKeepsDeck() async throws {
+        let viewModel = makeViewModel(
+            recipes: [Fixtures.recipe("salad", ["spinach"]), Fixtures.recipe("pasta", ["pasta"])],
+            pantry: Fixtures.pantry(active: ["spinach", "pasta"])
+        )
+        await viewModel.load()
+
+        await viewModel.choose(recipeId: "salad")
+
+        #expect(viewModel.path == [.recipeDetail(recipeId: "salad")])
+        #expect(viewModel.currentCard?.id == "salad")
+    }
+
+    @Test("«Deshacer» does not bring back a chosen card; starting again or changing filters does")
+    func chosenCardAndUndo() async throws {
+        let viewModel = makeViewModel(
+            recipes: [Fixtures.recipe("salad", ["spinach"]), Fixtures.recipe("pasta", ["pasta"])],
+            pantry: Fixtures.pantry(active: ["spinach", "pasta"])
+        )
+        await viewModel.load()
+        await viewModel.accept(recipeId: "salad")
+
+        #expect(!viewModel.canUndo)
+        viewModel.undoDiscard()
+        #expect(viewModel.currentCard?.id == "pasta")
+
+        viewModel.restartDeck()
+        #expect(viewModel.currentCard?.id == "salad")
+
+        await viewModel.accept(recipeId: "salad")
+        await viewModel.updateFilters(Fixtures.filters(craving: true))
+        #expect(viewModel.visibleRecipes.map(\.id).contains("salad"))
+    }
+
     @Test("with no recipes at all the deck is empty but not «finished»")
     func noRecipes() async {
         let viewModel = makeViewModel(recipes: [], pantry: .empty)
@@ -251,4 +322,12 @@ private struct FailingRecipeRepository: RecipeRepository {
     func fetchAll() async throws -> [Recipe] { throw Failure() }
     func fetch(id: String) async throws -> Recipe? { throw Failure() }
     func upsert(_ recipe: Recipe) async throws { throw Failure() }
+}
+
+/// Ranking reads work, but recording a choice fails.
+private struct FailingRecordHistoryRepository: MealHistoryRepository {
+    struct Failure: Error {}
+    func record(recipeId: String, at date: Date) async throws { throw Failure() }
+    func lastSelection(forRecipeId recipeId: String) async throws -> Date? { nil }
+    func entries(since date: Date) async throws -> [MealHistoryEntry] { [] }
 }

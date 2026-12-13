@@ -160,7 +160,7 @@ struct RecipeDeckView: View {
     }
 
     private func choose(_ card: RecipeCard) {
-        fly(to: 1) { Task { await viewModel.choose(recipeId: card.id) } }
+        fly(to: 1) { Task { await viewModel.accept(recipeId: card.id) } }
     }
 
     private func undo() {
