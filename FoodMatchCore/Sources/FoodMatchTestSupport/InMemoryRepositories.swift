@@ -43,10 +43,6 @@ public actor InMemoryIngredientRepository: IngredientRepository {
         }
     }
 
-    public func delete(id: String) async throws {
-        ingredients.removeAll { $0.id == id }
-    }
-
     public func remove(id: String, archive: Bool) async throws {
         await pantry?.removeUnits(ofIngredient: id)
         if archive {

@@ -97,6 +97,5 @@ private actor FailingRemovalIngredientRepository: IngredientRepository {
     func fetchAll() async throws -> [Ingredient] { ingredients }
     func fetch(byIds ids: [String]) async throws -> [Ingredient] { ingredients.filter { ids.contains($0.id) } }
     func upsert(_ ingredient: Ingredient) async throws { throw RemovalFailed() }
-    func delete(id: String) async throws { throw RemovalFailed() }
     func remove(id: String, archive: Bool) async throws { throw RemovalFailed() }
 }

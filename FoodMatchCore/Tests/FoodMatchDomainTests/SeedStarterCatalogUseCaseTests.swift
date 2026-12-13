@@ -26,7 +26,7 @@ struct SeedStarterCatalogUseCaseTests {
         #expect(await onboarding.seeded)
 
         // The user deletes one: it does not come back.
-        try await ingredients.delete(id: "tomato")
+        try await ingredients.remove(id: "tomato", archive: false)
         #expect(try await sut.execute() == false)
         #expect(try await ingredients.fetchAll().count == 49)
     }
