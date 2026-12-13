@@ -4,18 +4,19 @@ import FoodMatchData
 
 @main
 struct FoodMatchApp: App {
-    let modelContainer: ModelContainer = {
+    private let dependencies: AppDependencies
+
+    init() {
         do {
-            return try FoodMatchPersistence.makeContainer()
+            dependencies = AppDependencies(modelContainer: try FoodMatchPersistence.makeContainer())
         } catch {
-            fatalError("No se pudo crear el ModelContainer: \(error)")
+            fatalError("Could not create the ModelContainer: \(error)")
         }
-    }()
+    }
 
     var body: some Scene {
         WindowGroup {
-            Text("FoodMatch") // Fase 2: vista raíz + ViewModels sobre AppDependencies
+            RootView(dependencies: dependencies)
         }
-        .modelContainer(modelContainer)
     }
 }

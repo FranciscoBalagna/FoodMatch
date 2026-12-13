@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import FoodMatchDomain
+import FoodMatchTestSupport
 
 @Suite("RankRecipesUseCase")
 struct RankRecipesUseCaseTests {
@@ -39,8 +40,8 @@ struct RankRecipesUseCaseTests {
         #expect(results.isEmpty)
     }
 
-    @Test("Without craving mode, recipes below 75% pantry match are hidden")
-    func minimumMatchWithoutCraving() async throws {
+    @Test("Every recipe is ranked, however much is missing; the fuller ones go first (ADR 0011)")
+    func everyRecipeIsShown() async throws {
         let sut = Fixtures.useCase(
             recipes: [
                 Fixtures.recipe("three-of-four", ["pasta", "tomato-sauce", "eggs", "spinach"]),
@@ -51,8 +52,10 @@ struct RankRecipesUseCaseTests {
 
         let results = try await sut.execute(filters: Fixtures.filters())
 
-        #expect(results.map(\.recipe.id) == ["three-of-four"])
+        #expect(results.map(\.recipe.id) == ["three-of-four", "two-of-four"])
         #expect(results.first?.matchPercentage == 0.75)
+        #expect(results.last?.matchPercentage == 0.5)
+        #expect(results.last?.missingIngredientIds == ["rice", "chicken"])
         #expect(results.first?.missingIngredientIds == ["spinach"])
         #expect(results.first?.isFullyAvailable == false)
     }
@@ -69,7 +72,7 @@ struct RankRecipesUseCaseTests {
 
     // MARK: - Timing preference
 
-    @Test("NOW only counts fridge ingredients; frozen ones are missing")
+    @Test("NOW only counts fridge ingredients; frozen ones lower the match and must be thawed")
     func nowIgnoresFrozenIngredients() async throws {
         let sut = Fixtures.useCase(
             recipes: [Fixtures.recipe("chicken-rice", ["chicken", "rice"])],
@@ -78,7 +81,10 @@ struct RankRecipesUseCaseTests {
 
         let results = try await sut.execute(filters: Fixtures.filters(timing: .now))
 
-        #expect(results.isEmpty) // 50% < 75%
+        #expect(results.first?.matchPercentage == 0.5)
+        #expect(results.first?.missingIngredientIds == [])
+        #expect(results.first?.ingredientIdsToThaw == ["chicken"])
+        #expect(results.first?.isFullyAvailable == false)
     }
 
     @Test("TOMORROW also counts frozen ingredients (there is time to thaw)")
@@ -172,7 +178,8 @@ extension RankRecipesUseCaseTests {
             pantry: PantryState(items: [Fixtures.item("eggs", expiresIn: -1)])
         )
 
-        #expect(try await sut.execute(filters: Fixtures.filters()).isEmpty)
+        let result = try #require(try await sut.execute(filters: Fixtures.filters()).first)
+        #expect(result.missingIngredientIds == ["eggs"])
     }
 
     @Test("A non-expired unit keeps the ingredient available even if another unit expired")

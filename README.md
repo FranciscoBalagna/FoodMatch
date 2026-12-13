@@ -172,7 +172,7 @@ Cuatro estrategias (Strategy Pattern), cada una devuelve un valor entre 0 y 1, c
 - Lo caducado no cuenta como disponible. Lo que caduca hoy, sí.
 - Introducir la fecha no es obligatorio: al añadir algo a la nevera sin fecha, se estima con la vida típica del ingrediente y se puede corregir después.
 - Con `cravingMode = true` se apagan Disponibilidad y Urgencia, por ser señales de despensa, y el ranking se apoya en variedad y flexibilidad de congelación. El filtro de `lazinessLevel` sigue aplicando siempre: el antojo no cambia la energía disponible ese día.
-- Sin `cravingMode`, se exige un mínimo de 75% de coincidencia con la despensa (configurable) para no mostrar recetas inviables.
+- No se oculta ninguna receta por lo que falte: la disponibilidad pesa en el score y cada receta dice qué le falta ([ADR 0011](docs/04-decisiones/0011-mostrar-todas-las-recetas.md)).
 
 Todas estas reglas están cubiertas por tests en [`RankRecipesUseCaseTests`](FoodMatchCore/Tests/FoodMatchDomainTests/RankRecipesUseCaseTests.swift) y [`PantryTests`](FoodMatchCore/Tests/FoodMatchDomainTests/PantryTests.swift).
 
@@ -190,7 +190,7 @@ Todas estas reglas están cubiertas por tests en [`RankRecipesUseCaseTests`](Foo
 3. Seleccionar un simulador de iOS 17+.
 4. Ejecutar con `Cmd + R`.
 
-> La capa de presentación llega en la Fase 2; de momento la vista raíz es un placeholder.
+> La app tiene dos pestañas: **Hoy** (de momento, una lista con el ranking) y **Despensa** (añadir alimentos con caducidad estimada, verlos por urgencia, congelar, descongelar y quitar). La primera vez que se abre, la app carga un catálogo de 50 ingredientes comunes ([CATALOGO-INICIAL.md](docs/02-producto/CATALOGO-INICIAL.md)); lo que falte se crea desde la búsqueda de «Añadir».
 
 ## Testing
 

@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import FoodMatchDomain
+import FoodMatchTestSupport
 
 @Suite("RankRecipesUseCase edge cases")
 struct RankingEdgeCaseTests {
@@ -75,11 +76,11 @@ struct RankingEdgeCaseTests {
         let results = try await sut.execute(filters: Fixtures.filters())
 
         #expect(recipe.ingredientIds == ["pasta", "spinach"])
-        #expect(results.isEmpty) // 1 de 2 = 50 %, no 75 %
+        #expect(results.first?.matchPercentage == 0.5) // 1 de 2, no 1 de 4
     }
 
-    @Test("An empty pantry without craving mode shows nothing")
-    func emptyPantryWithoutCravingShowsNothing() async throws {
+    @Test("An empty pantry still shows every recipe, with nothing available (ADR 0011)")
+    func emptyPantryShowsEverything() async throws {
         let sut = Fixtures.useCase(
             recipes: [Fixtures.recipe("pasta-sauce", ["pasta", "tomato-sauce"]), Fixtures.recipe("rice", ["rice"])],
             pantry: Fixtures.pantry()
@@ -87,7 +88,8 @@ struct RankingEdgeCaseTests {
 
         let results = try await sut.execute(filters: Fixtures.filters(timing: .tomorrow))
 
-        #expect(results.isEmpty)
+        #expect(results.count == 2)
+        #expect(results.allSatisfy { $0.matchPercentage == 0 && !$0.isFullyAvailable })
     }
 
     @Test("An empty catalog with an empty pantry returns no results in any mode", arguments: [false, true])

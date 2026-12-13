@@ -11,6 +11,11 @@ Cada decisión importante se documenta en un fichero corto con **contexto**, **d
 | [0005](0005-swift-testing-y-ci.md) | Swift Testing y CI en macOS y Linux | Proceso | Aceptada |
 | [0006](0006-caducidad-por-item.md) | Caducidad por unidad de despensa (`PantryItem`) y esquema versionado | Dominio y datos | Aceptada |
 | [0007](0007-desempate-del-ranking.md) | Desempate del ranking por coincidencia y nombre | Dominio | Aceptada |
+| [0008](0008-capa-de-presentacion.md) | Capa de presentación: ViewModels en un módulo propio, inyección desde el composition root y navegación por pestañas | Presentación | Aceptada |
+| [0009](0009-motivos-del-ranking.md) | Motivos del ranking: cada estrategia explica su puntuación | Dominio y presentación | Aceptada |
+| [0010](0010-archivar-ingredientes-en-uso.md) | Borrar ingredientes sin dejar ids huérfanos: archivar si una receta los usa | Dominio y datos | Aceptada |
+| [0011](0011-mostrar-todas-las-recetas.md) | Mostrar todas las recetas: lo que falta ordena, no oculta | Dominio y presentación | Aceptada |
+| [0012](0012-hoy-como-mazo-de-cartas.md) | «Hoy» como mazo de cartas: elegir la receta deslizando | Presentación | Aceptada |
 
 ## Plantilla
 

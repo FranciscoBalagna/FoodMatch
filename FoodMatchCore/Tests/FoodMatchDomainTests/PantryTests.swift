@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import FoodMatchDomain
+import FoodMatchTestSupport
 
 @Suite("Pantry items and expiration")
 struct PantryTests {
@@ -122,6 +123,12 @@ struct AddPantryItemUseCaseTests {
         let sut = makeSUT(InMemoryPantryRepository())
         #expect(try await sut.execute(ingredientId: "yogurt", location: .freezer).expiresAt == nil)
         #expect(try await sut.execute(ingredientId: "eggs").expiresAt == nil)
+    }
+
+    @Test("An explicit 'no date' wins over the estimate")
+    func explicitNoDate() async throws {
+        let item = try await makeSUT(InMemoryPantryRepository()).execute(ingredientId: "yogurt", location: .fridge, expiration: .none)
+        #expect(item.expiresAt == nil)
     }
 
     @Test("Adding an unknown ingredient throws")

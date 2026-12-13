@@ -46,4 +46,28 @@ public struct UrgencyScorer: RecipeScoringStrategy {
         let maxPossible = Double(context.recipe.ingredientIds.count)
         return maxPossible > 0 ? min(total / maxPossible, 1.0) : 0
     }
+
+    /// Fridge ingredients that add urgency: dated ones inside the window (closest first),
+    /// then perishable ones with no date. Same thresholds as `score(for:)`.
+    public func reasons(for context: RecipeScoringContext) -> [RankingReason] {
+        let matchedActive = context.recipe.ingredientIds
+            .compactMap { context.ingredientsById[$0] }
+            .filter { context.activeIds.contains($0.id) }
+
+        var dated: [(ingredient: Ingredient, daysLeft: Int)] = []
+        var undatedPerishable: [Ingredient] = []
+        for ingredient in matchedActive {
+            if let expiresAt = context.fridgeExpirationByIngredientId[ingredient.id] {
+                let daysLeft = context.daysUntil(expiresAt)
+                if urgency(daysLeft: daysLeft) > 0 { dated.append((ingredient, daysLeft)) }
+            } else if fallbackUrgency(of: ingredient) > 0 {
+                undatedPerishable.append(ingredient)
+            }
+        }
+
+        let expiring = dated
+            .sorted { $0.daysLeft != $1.daysLeft ? $0.daysLeft < $1.daysLeft : $0.ingredient.id < $1.ingredient.id }
+            .map { RankingReason.expiresSoon(ReasonIngredient($0.ingredient), daysLeft: $0.daysLeft) }
+        return expiring + undatedPerishable.map { .usesPerishable(ReasonIngredient($0)) }
+    }
 }
